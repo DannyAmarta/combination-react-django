@@ -43,7 +43,7 @@ class MyUser(AbstractUser):
     
 @receiver(reset_password_token_created)
 def password_reset_token_created(reset_password_token, *args, **kwargs):
-    token = reset_password_token.user.email
+    token = reset_password_token
     raw = ''
     context = {
 
