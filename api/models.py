@@ -41,27 +41,27 @@ class MyUser(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
     
-    @receiver(reset_password_token_created)
-    def password_reset_token_created(reset_password_token, *args, **kwargs):
-        token = reset_password_token.user.email
-        raw = ''
-        context = {
-        
-        }
+@receiver(reset_password_token_created)
+def password_reset_token_created(reset_password_token, *args, **kwargs):
+    token = reset_password_token.user.email
+    raw = ''
+    context = {
 
-    # render email text
-    # email_html_message = render_to_string('email/user_reset_password.html', context)
-    
+    }
 
-    # msg = EmailMultiAlternatives(
-    #     # title:
-    #     "Password Reset for {title}".format(title="Some website title"),
-    #     # message:
-    #     email_plaintext_message,
-    #     # from:
-    #     "noreply@somehost.local",
-    #     # to:
-    #     [reset_password_token.user.email]
-    # )
-    # msg.attach_alternative(email_html_message, "text/html")
-    # msg.send()
+# render email text
+# email_html_message = render_to_string('email/user_reset_password.html', context)
+
+
+# msg = EmailMultiAlternatives(
+#     # title:
+#     "Password Reset for {title}".format(title="Some website title"),
+#     # message:
+#     email_plaintext_message,
+#     # from:
+#     "noreply@somehost.local",
+#     # to:
+#     [reset_password_token.user.email]
+# )
+# msg.attach_alternative(email_html_message, "text/html")
+# msg.send()
