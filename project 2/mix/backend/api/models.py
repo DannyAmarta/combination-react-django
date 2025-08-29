@@ -23,7 +23,7 @@ class MyUserManager(BaseUserManager):
 
 class MyUser(AbstractUser):
     email = models.EmailField(max_length=255,unique=True)
-    username = models.CharField(blank=True, null=True)
+    username = models.CharField(blank=True, null=True, max_length=100)
     date_of_birth = models.DateField(blank=True, null=True)
 
     objects = MyUserManager()
