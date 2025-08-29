@@ -1,0 +1,44 @@
+head,body{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+.FullPage{
+    width: 100vw;
+    height: 100vh;
+
+    background: #020024;
+    background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 35%, rgba(0, 212, 255, 1) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.myForm{
+    width: 25%;
+    height: 70%;
+    background-color: white;
+    padding: 20px;
+    min-width: 300px;
+}
+.myFormRegister{
+    width: 28%;
+    height: 80%;
+    background-color: white;
+    padding: 20px;
+    min-width: 300px;
+}
+.myQuestion{
+    height: 10%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.myTitle{
+    font-size: 50px;
+    font-weight: bold;
+    color: #020024;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
