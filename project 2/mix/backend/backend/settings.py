@@ -64,6 +64,9 @@ AUTHENTICATION_BACKENDS = [
 AUTH_USER_MODEL = 'api.MyUser'
 ROOT_URLCONF = "backend.urls"
 
+JWT_SECRET = 'secret'
+JWT_ALGORITHM = "HS256"
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",

@@ -5,14 +5,17 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import MenuIcon from '@mui/icons-material/Menu';
 import { useState } from 'react';
-import Sidebar from './nav/Sidebar';
-import MiniSidebar from './nav/MiniSidebar';
+import Sidebar from './Sidebar';
+import MiniSidebar from './MiniSidebar';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-export default function MyDrawer({content}) {
+import Switcher from '../Themes/Switcher';
+
+export default function MyDrawer({content, value, onChange}) {
+    
     const [open, setOpen] = useState(true)
     const handleClick = () =>{
-        setOpen(!open)
+      setOpen(!open)
     }
     return (
     <Box sx={{ display: 'flex' }}>
@@ -25,6 +28,12 @@ export default function MyDrawer({content}) {
           <Typography variant="h6" noWrap component="div" marginLeft='30px'>
             Welcome
           </Typography>
+        <Box style={{ marginLeft: 'auto' }}>
+          <Switcher
+            value={value}
+            handleChange={onChange}
+          />
+        </Box>
         </Toolbar>
       </AppBar>
       {open? <Sidebar/>:<MiniSidebar/>}

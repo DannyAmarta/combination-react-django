@@ -7,10 +7,15 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import InboxIcon from '@mui/icons-material/MoveToInbox';
-import MailIcon from '@mui/icons-material/Mail';
+import { useNavigate } from 'react-router'
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import HomeIcon from '@mui/icons-material/Home';
+import SettingsIcon from '@mui/icons-material/Settings';
+import PaletteIcon from '@mui/icons-material/Palette';
+import ForumIcon from '@mui/icons-material/Forum';
 const drawerWidth = 240;
 export default function Sidebar() {
+  const navigate = useNavigate()
   return (
     <div>
         <Drawer
@@ -25,27 +30,43 @@ export default function Sidebar() {
         <Box sx={{ overflow: 'auto' }}>
           <List>
               <ListItem disablePadding>
-                <ListItemButton>
+                <ListItemButton onClick={()=>{navigate('/home/')}}>
                   <ListItemIcon>
-                    <InboxIcon />
+                    <HomeIcon />
                   </ListItemIcon>
-                  <ListItemText primary='gacor' />
+                  <ListItemText primary='Home' />
                 </ListItemButton>
               </ListItem>
               <ListItem disablePadding>
-                <ListItemButton>
+                <ListItemButton onClick={()=>{navigate('/schedule/')}}>
                   <ListItemIcon>
-                    <MailIcon />
+                    <EventNoteIcon />
                   </ListItemIcon>
-                  <ListItemText primary='gacor' />
+                  <ListItemText primary='Schedule' />
                 </ListItemButton>
               </ListItem>
               <ListItem disablePadding>
-                <ListItemButton>
+                <ListItemButton onClick={()=>{navigate('/settings/')}}>
                   <ListItemIcon>
-                    <InboxIcon />
+                    <SettingsIcon />
                   </ListItemIcon>
-                  <ListItemText primary='gacor' />
+                  <ListItemText primary='Settings' />
+                </ListItemButton>
+              </ListItem>
+              <ListItem disablePadding>
+                <ListItemButton onClick={()=>{navigate('/customization/')}}>
+                  <ListItemIcon>
+                    <PaletteIcon />
+                  </ListItemIcon>
+                  <ListItemText primary='Customization' />
+                </ListItemButton>
+              </ListItem>
+              <ListItem disablePadding>
+                <ListItemButton onClick={()=>{navigate('/forum/')}}>
+                  <ListItemIcon>
+                    <ForumIcon />
+                  </ListItemIcon>
+                  <ListItemText primary='Forum' />
                 </ListItemButton>
               </ListItem>
           </List>

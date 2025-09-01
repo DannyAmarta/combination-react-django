@@ -12,7 +12,7 @@ import TextField from '@mui/material/TextField';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
-export default function PassField({label}) {
+export default function PassField({label, value, onChange, onBlur, name, error, helperText}) {
   const [showPassword, setShowPassword] = React.useState(false);
 
   const handleClickShowPassword = () => setShowPassword((show) => !show);
@@ -26,10 +26,15 @@ export default function PassField({label}) {
   };
 
   return (
-        <FormControl variant="outlined" sx={{ width: '100%' }}>
+        <FormControl variant="outlined" fullWidth>
           <InputLabel htmlFor="outlined-adornment-password">{label}</InputLabel>
           <OutlinedInput
-            id="outlined-adornment-password"
+            name={name}
+            onBlur={onBlur}
+            onChange={onChange}
+            value={value}
+            error={!!error}
+            helperText={helperText}
             type={showPassword ? 'text' : 'password'}
             endAdornment={
                  
@@ -49,6 +54,7 @@ export default function PassField({label}) {
             }
             label="Password"
           />
+          {helperText && <FormHelperText>{helperText}</FormHelperText>}
         </FormControl>
 
   );

@@ -7,9 +7,9 @@ head,body{
 .FullPage{
     width: 100vw;
     height: 100vh;
-
     background: #020024;
-    background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 35%, rgba(0, 212, 255, 1) 100%);
+    /* background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 35%, rgba(0, 212, 255, 1) 100%); */
+    background-image : radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%));
     display: flex;
     justify-content: center;
     align-items: center;
@@ -33,6 +33,14 @@ head,body{
     display: flex;
     align-items: center;
     justify-content: center;
+    color: white;
+}
+.myDescriptionInfo{
+    height: 10%;
+    font-size: 20px;
+}
+.myDetailInfo{
+    height: 10%;
 }
 .myTitle{
     font-size: 50px;
@@ -41,4 +49,26 @@ head,body{
     display: flex;
     justify-content: center;
     align-items: center;
+}
+.myTitleInfo{
+    font-size: 50px;
+    font-weight: bold;
+    color: #020024;
+}
+
+
+a.On-going{
+    background-color: blueviolet;
+}
+a.Pending{
+    background-color: red;
+}
+a.Completed{
+    background-color: green;
+}
+a.Re-scheduled{
+    background-color: cornflowerblue;
+}
+a.Cancelled{
+    background-color: black;
 }
