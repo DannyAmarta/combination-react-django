@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, AbstractUser
 from django.contrib.auth.hashers import make_password
-
+import uuid
 class MyUserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
         if not email:
@@ -73,6 +73,8 @@ class Skill(models.Model):
         return self.name
     
 class Profile(models.Model):
+    exp_id = models.IntegerField(default=0)
+    edu_id = models.IntegerField(default=0)
     firstName = models.CharField(max_length=100, default="")
     lastName = models.CharField(max_length=100, default="")
     email = models.EmailField(max_length=255)
@@ -81,6 +83,7 @@ class Profile(models.Model):
     role = models.CharField(max_length=50)
     skill = models.ManyToManyField(Skill)
     token = models.CharField(max_length=300, default="")
+    is_creatted = models.BooleanField(default=False)
     
     def __str__(self):
         return self.email

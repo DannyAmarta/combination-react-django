@@ -54,8 +54,7 @@ const StyledCard = styled(Card)({
 });
 
 const Profile = () => {
-  const [editted, setEditted] = useState(false)
-  const [skill, setSkill] = useState(null)
+  const [skill, setSkill] = useState([])
   const [isEditing, setIsEditing] = useState(false);
   const [userData, setUserData] = useState({
     firstName: "John",
@@ -65,7 +64,7 @@ const Profile = () => {
     location: "New York, USA",
     role: "Senior Software Engineer",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-    skills: [],
+    skills: [1],
     experience: [
       {
         company: "Tech Corp",
@@ -90,73 +89,74 @@ const Profile = () => {
     // Add save logic here
   };
 
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setUserData({ ...userData, avatar: reader.result });
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleImageUpload = (event) => {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //       setUserData({ ...userData, avatar: reader.result });
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
     const handleSubmit = (event) =>{
-      event.preventDefault() 
+      event.preventDefault()
       const token2 = localStorage.getItem('Bearer')
       const formatted_skill = [];
-  
       
-      if(editted){
-        // for (let i = 0; i < userData.skills.length; i++) {
-          //   formatted_skill[i] = userData.skills[i].value;
-          // } index to string
-        for (let i = 0; i < userData.skills.length; i++) {//string to index
-          skill.map((res)=>{
-            if(res.name === userData.skills[i]){
-              formatted_skill[i] = res.id
-            }
-         })
-        }
-        console.log('formatted', formatted_skill)
-        console.log('userData', userData)
-          AxiosInstance.patch(`profile/${token2}`, 
-          {
-            firstName: userData.firstName, 
-            lastName: userData.lastName,
-            email: userData.email,
-            phone: userData.phone,
-            location: userData.phone,
-            role: userData.role, 
-            skill: formatted_skill,
-          }).then((res)=>{
-            console.log('submitted profile put', res.data)
-            setTimeout(()=>{
-               console.log('submitted profile put', res.data)
-             },15000)
-          })
-      }
-      else{
-        AxiosInstance.post('profile/', 
-          {
-            firstName: userData.firstName, 
-            lastName: userData.lastName,
-            email: userData.email,
-            phone: userData.phone,
-            location: userData.phone,
-            role: userData.role, 
-            skill: userData.skills,
-            token: token2
-        }).then((res)=>{
-          console.log('submitted profile post', res.data)
-           
+      for (let i = 0; i < userData.skills.length; i++) {//string to index
+        skill.map((res)=>{
+          if(res.name === userData.skills[i]){
+            formatted_skill[i] = res.id
+          }
         })
+        console.log('to be submit', userData)
       }
-     
+      console.log('formatted', formatted_skill)
+      console.log('userData', userData)
+        AxiosInstance.patch(`profile/${token2}`, 
+        { 
+          firstName: userData.firstName, 
+          lastName: userData.lastName,
+          email: userData.email,
+          phone: userData.phone,
+          location: userData.phone,
+          role: userData.role, 
+          skill: formatted_skill,
+        }).then((res)=>{
+          console.log('submitted profile put', res.data)
+          // console.log('exper' ,userData.experience)
+          // console.log('experience' ,id)
+          // console.log('id', id) null
+          const eduid2 = res.data.edu_id
+          AxiosInstance.patch(`experience/${res.data.exp_id}`,
+          {
+            company: userData.experience[0].company,
+            position: userData.experience[0].position, 
+            duration: userData.experience[0].duration,
+            profile: res.data.id
+          }).then((res)=>{
+            console.log('submitted experience put', res.data)
+            AxiosInstance.patch(`education/${eduid2}`,
+            {
+              degree: userData.education[0].degree,
+              institution: userData.education[0].institution, 
+              year: userData.education[0].year,
+              profile: res.data.profile
+            }).then((res)=>{
+              console.log('submitted education put', res.data)
+              
+              
+            })
+            
+          })
+        })
+      
   }
 
   useEffect(()=>{
-    if(skill === null){
+    if(skill.length === 0){
       AxiosInstance.get('skill/').then((res)=>{
         console.log('skill', res.data)
         setSkill(res.data)
@@ -164,10 +164,11 @@ const Profile = () => {
     }
 
     const token = localStorage.getItem('Bearer')
-    token ? AxiosInstance.get(`profile/${token}`).then((res)=>{
-      if(res.data.token !== ""){
-        setEditted(true)
-        console.log('read profile', res.data)
+
+    AxiosInstance.get(`profile/${token}`).then((res)=>{
+      console.log('profile fetch first', res.data)
+      if(res.data.is_creatted === true){
+        console.log('fetch profile', res.data)
         setUserData({
           firstName: res.data.firstName,
           lastName: res.data.lastName,
@@ -178,29 +179,112 @@ const Profile = () => {
           avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
           skills: res.data.skill_name,
           experience: [
-      {
-        company: "Tech Corp",
-        position: "Senior Developer",
-        duration: "2020 - Present"
+            {
+              company: "Tech Corp",
+              position: "Senior Developer",
+              duration: "2020 - Present"
+            }
+          ],
+          education: [
+            {
+              degree: "Masters in Computer Science",
+              institution: "Stanford University",
+              year: "2019"
+            }
+          ],
+        })
+        const eduid = res.data.edu_id
+        AxiosInstance.get(`experience/${res.data.exp_id}`).then((res)=>{
+          console.log('fetch exp', res.data)
+          setUserData(prev => ({
+            ...prev,
+            experience: [
+            {
+              company: res.data.company,
+              position: res.data.position,
+              duration: res.data.duration
+            }
+            ],
+          }))
+          AxiosInstance.get(`education/${eduid}`).then((res)=>{
+            console.log('fetch edu', res.data)
+            setUserData(prev => ({
+              ...prev,
+              education: [
+              {
+                degree: res.data.degree,
+                institution: res.data.institution,
+                year: res.data.year
+              }
+              ],
+            }))
+          })
+        })  
       }
-    ],
-    education: [
-      {
-        degree: "Masters in Computer Science",
-        institution: "Stanford University",
-        year: "2019"
-      }
-    ],
+
+      else{
+        console.log('to be submit profile', userData)
+        const token2 = localStorage.getItem('Bearer')
+        AxiosInstance.post('profile/', //post 1 profile
+          { 
+            firstName: userData.firstName, 
+            lastName: userData.lastName,
+            email: userData.email,
+            phone: userData.phone,
+            location: userData.location,
+            role: userData.role, 
+            skill: userData.skills,
+            token: token2,
+            is_creatted: true
+        }).then((res)=>{
+          console.log('submitted profile post', res.data)
+          AxiosInstance.get(`profile/${token2}`)//get 1 profile 
+          .then((res)=>{
+            console.log('take id', res.data)
+            console.log('to be submit exp', userData.experience)
+            AxiosInstance.post(`experience/`, //post 1 exp
+            {
+              company: userData.experience[0].company,
+              position: userData.experience[0].position, 
+              duration: userData.experience[0].duration,
+              profile: res.data.id
+            }).then((res)=>{
+              console.log('submitted experience post', res.data)
+              AxiosInstance.patch(`profile/${token2}`,{ //patch 1 profile
+                exp_id: res.data.id
+              }).then((res)=>{
+                console.log('last for uid', res.data)
+                AxiosInstance.post(`education/`, //post 1 edu
+                {
+                  degree: userData.education[0].degree,
+                  institution: userData.education[0].institution, 
+                  year: userData.education[0].year,
+                  profile: res.data.id
+                }).then((res)=>{
+                  console.log('submitted education post', res.data)
+                  AxiosInstance.patch(`profile/${token2}`,{ //patch 2 profile
+                    edu_id: res.data.id
+                  }).then((res)=>{
+                    console.log('last for uid', res.data)
+                  })
+                })
+              })
+            })
+          })
         })
 
       }
-    }): null
+      
+    })
+    
+
+    
   },[])
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <StyledCard>
-        <Box textAlign="center" mb={4}>
+        {/* <Box textAlign="center" mb={4}>
           <input
             type="file"
             accept="image/*"
@@ -221,7 +305,7 @@ const Profile = () => {
           <Typography variant="subtitle1" color="textSecondary">
             {userData.role}
           </Typography>
-        </Box>
+        </Box> */}
 
         <StyledCard sx={{ mb: 4 }}>
           <Typography variant="h6" mb={2}>Basic Information</Typography>
@@ -297,7 +381,7 @@ const Profile = () => {
 
               <StyledCard>
                 <Typography variant="h6" mb={2}>Experience</Typography>
-                {userData.experience.map((exp, index) => (
+                {userData.experience?.map((exp, index) => (
                   <Box key={index} mb={2}>
                     <Typography variant="subtitle1">{exp.position}</Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -309,7 +393,7 @@ const Profile = () => {
 
               <StyledCard>
                 <Typography variant="h6" mb={2}>Education</Typography>
-                {userData.education.map((edu, index) => (
+                {userData.education?.map((edu, index) => (
                   <Box key={index} mb={2}>
                     <Typography variant="subtitle1">{edu.degree}</Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -386,7 +470,7 @@ const Profile = () => {
                       variant="outlined"
                       onChange={(e) => {
                         const updatedEducation = [...userData.education];
-                        updatedExperience[0][field.key] = e.target.value;
+                        updatedEducation[0][field.key] = e.target.value;
                         setUserData({ ...userData, education: updatedEducation });
                       }}
                     />

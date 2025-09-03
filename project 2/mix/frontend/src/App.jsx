@@ -52,7 +52,10 @@ function App() {
     AxiosInstance.get('themes/').then((res)=>{
       setOption(res.data)
       console.log('option', res.data)
-    })    
+    })
+    AxiosInstance.get('verify-token/').then((res)=>{
+      console.log('verif token', res.data)
+    })
   },[])
   
   useEffect(()=>{

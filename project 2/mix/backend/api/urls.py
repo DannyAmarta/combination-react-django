@@ -17,8 +17,10 @@ urlpatterns = [
     path('skill/', SkillAPI.as_view(), name="skill"),
     path('profile/', ProfileAPI.as_view(), name="profile-list"),
     path('profile/<str:token>', ProfileAPI.as_view(), name="profile"),
-    path('experience/', ExperienceAPI.as_view(), name="experience"),
-    path('education/', EducationAPI.as_view(), name="education"),
+    path('experience/', ExperienceAPI.as_view(), name="experience-list"),
+    path('experience/<int:pk>', ExperienceAPI.as_view(), name="experience"),
+    path('education/', EducationAPI.as_view(), name="education-list"),
+    path('education/<int:pk>', EducationAPI.as_view(), name="education"),
     path('avatar/', AvatarAPI.as_view(), name="avatar"),
     
 ]

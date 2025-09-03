@@ -42,19 +42,21 @@ function LoginPage() {
       })
       .then((res)=>{
         console.log('token', res.data)
-        localStorage.setItem('Bearer', res.data.token)
-        AxiosInstance.post('verify-token/',{
-          token: res.data.token
-        })
-        .then((result)=>{
-            {result.status === 200? setRealMsg(true): setRealMsg(false)}
-            console.log('result', result)
+        localStorage.setItem('Bearer', res.data.Bearer)
+        // AxiosInstance.post('verify-token/',{
+        //   token: res.data.token
+        // })
+        // .then((result)=>{
+            // {result.status === 200? setRealMsg(true): setRealMsg(false)}
+            setRealMsg(true)
+            // console.log('result', result)
             setTimeout(()=>{
               navigate('home/')
             },5000)
-        })
+        }
+      )
       
-      })
+      // })
 
     },
   });
