@@ -1,13 +1,15 @@
 from django.shortcuts import render
 from rest_framework.views import APIView
-from .serializers import RegisterSerializer, LoginSerializer, CalendarsSerializer, CalendarStatusSerializer, ThemesSerializer, ActiveThemeSerializer
+from .serializers import RegisterSerializer, LoginSerializer, CalendarsSerializer, CalendarStatusSerializer, ThemesSerializer, ActiveThemeSerializer, ProfileSerializer, ExperienceSerializer, EducationSerializer, AvatarSerializer, SkillSerializer
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
 import datetime
 import jwt
 from django.conf import settings
-from .models import Calendars, CalendarStatus, Themes, ActiveTheme
+from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill
 User = get_user_model()
+# from rest_framework.permissions import IsAuthenticated
+
 
 # Create your views here.
 class RegisterAPI(APIView):
@@ -143,5 +145,107 @@ class ActiveThemeAPI(APIView):
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)
-        
+
+class SkillAPI(APIView):
+    serializer_class = SkillSerializer
     
+    def get(self, request): 
+        queryset = Skill.objects.all()
+        serializer = self.serializer_class(queryset,many=True)
+        return Response(serializer.data)
+
+        
+class ProfileAPI(APIView):
+    # permission_classes = [IsAuthenticated]
+    serializer_class = ProfileSerializer
+    
+    def get(self, request, token=None): 
+        queryset = Profile.objects.filter(token=token).first()
+        serializer = self.serializer_class(queryset)
+        return Response(serializer.data)
+    
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+         
+    def patch(self, request, token=None):
+        profile = Profile.objects.filter(token=token).first()
+        serializer = ProfileSerializer(profile, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=400)
+    
+    def put(self, request, token=None):
+        profile = Profile.objects.filter(token=token).first()
+        serializer = ProfileSerializer(profile, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=400)
+    
+class ExperienceAPI(APIView):
+    serializer_class = ExperienceSerializer
+    
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+        
+    def put(self,request,pk=None):
+        experience = Experience.objects.get(pk=pk)
+        serializer = self.serializer_class(experience, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+
+class EducationAPI(APIView):
+    serializer_class = EducationSerializer
+    
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+        
+    def put(self,request,pk=None):
+        education = Education.objects.get(pk=pk)
+        serializer = self.serializer_class(education, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+
+class AvatarAPI(APIView):
+    serializer_class = AvatarSerializer
+    
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+        
+    def put(self,request,pk=None):
+        avatar = Avatar.objects.get(pk=pk)
+        serializer = self.serializer_class(avatar, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+
+

@@ -20,6 +20,7 @@ import CustomizePage from '../component/Themes/CustomizePage';
 import EditThemes from '../component/Themes/editThemes';
 import CurrentTheme from '../component/Themes/currentThemes';
 import ChatBoard from '../component/chat/ChattBoard';
+import Profile from '../component/profile/Profile';
 
 
 function App() {
@@ -59,7 +60,8 @@ function App() {
   },[current])
   return (
     <>
-    {myLocation.pathname === '/' || myLocation.pathname === '/register/' ? 
+    {
+    myLocation.pathname === '/' || myLocation.pathname === '/register/' ? 
       <Routes>
         <Route path='/' element={<LoginPage/>}></Route>
         <Route path='register/' element={<RegisterPage/>}></Route>
@@ -84,9 +86,11 @@ function App() {
               >
               </Route>
               <Route path='forum/' element={<ChatBoard/>}></Route>
+              <Route path='settings/' element={<Profile/>}></Route>
+
             </Route>
           </Routes>
-        }
+       }
         value={switcher}
         onChange={onHandleChange}
         />

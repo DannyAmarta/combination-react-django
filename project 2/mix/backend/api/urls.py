@@ -1,13 +1,28 @@
 from django.urls import path
-from .views import RegisterAPI, LoginAPI, VerifyTokenView, CalendarsAPI, CalendarStatusAPI, ThemesAPI, ActiveThemeAPI
-
+from .views import RegisterAPI, LoginAPI, VerifyTokenView, CalendarsAPI, CalendarStatusAPI, ThemesAPI, ActiveThemeAPI, ProfileAPI, ExperienceAPI, EducationAPI, AvatarAPI, SkillAPI
+from django.conf import settings
+from django.conf.urls.static import static
 urlpatterns = [
     path('register/', RegisterAPI.as_view(), name="register"),
     path('login/', LoginAPI.as_view(), name="login"),
+    path("verify-token/", VerifyTokenView.as_view(), name="verify-token"),
+    
     path('calendar/', CalendarsAPI.as_view(), name="calendar-list"),
     path('calendar/<int:pk>', CalendarsAPI.as_view(), name="calendar"),
     path('calendar-status/', CalendarStatusAPI.as_view(), name="calendar-status"),
-    path("verify-token/", VerifyTokenView.as_view(), name="verify-token"),
+    
     path('themes/', ThemesAPI.as_view(), name="themes"),
     path('activetheme/<int:pk>', ActiveThemeAPI.as_view(), name="activetheme"),
+    
+    path('skill/', SkillAPI.as_view(), name="skill"),
+    path('profile/', ProfileAPI.as_view(), name="profile-list"),
+    path('profile/<str:token>', ProfileAPI.as_view(), name="profile"),
+    path('experience/', ExperienceAPI.as_view(), name="experience"),
+    path('education/', EducationAPI.as_view(), name="education"),
+    path('avatar/', AvatarAPI.as_view(), name="avatar"),
+    
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    
+    # http://127.0.0.1:8000/media/images/filename.jpg

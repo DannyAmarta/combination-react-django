@@ -2,7 +2,7 @@ import { Outlet, useNavigate } from "react-router"
 
 function ProtectedView() {
     const navigate = useNavigate()
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('Bearer')
 
   return (
     <div>

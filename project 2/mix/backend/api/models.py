@@ -66,3 +66,38 @@ class ActiveTheme(models.Model):
     theme = models.ForeignKey(Themes, on_delete=models.CASCADE)
     created = models.DateTimeField(auto_now_add=True)
     modified = models.DateTimeField(auto_now=True)
+
+class Skill(models.Model):
+    name = models.CharField(max_length=100)
+    def __str__(self):
+        return self.name
+    
+class Profile(models.Model):
+    firstName = models.CharField(max_length=100, default="")
+    lastName = models.CharField(max_length=100, default="")
+    email = models.EmailField(max_length=255)
+    phone = models.CharField(max_length=30)
+    location = models.CharField(max_length=100)
+    role = models.CharField(max_length=50)
+    skill = models.ManyToManyField(Skill)
+    token = models.CharField(max_length=300, default="")
+    
+    def __str__(self):
+        return self.email
+class Avatar(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    avatar = models.ImageField(upload_to='avatars/')
+
+class Experience(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    company = models.CharField(max_length=100)
+    position = models.CharField(max_length=100)
+    duration = models.CharField(max_length=50)
+
+class Education(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    degree = models.CharField(max_length=100)
+    institution = models.CharField(max_length=100)
+    year = models.CharField(max_length=4)
+    
+    

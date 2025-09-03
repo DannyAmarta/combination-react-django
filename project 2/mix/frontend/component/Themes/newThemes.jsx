@@ -38,14 +38,15 @@ function NewThemes() {
     secondary_color: SecondaryColor
   }
   const handleFormSubmit = () => {
-    AxiosInstance.post('themes/', submittedValue)
+    console.log('submittedValue', submittedValue)
+    AxiosInstance.post('themes/', submittedValue).then(()=>{
+      console.log('submitted theme', res.data)
+    })
   }
-  // console.log("PrimaryColor",PrimaryColor)
-  // console.log("SecondaryColor",SecondaryColor)
   return (
     <div>
     <Divider component="li" />
-        <h1>Create new color</h1>
+        <h1>Create new color(THE COLOR PICKER MUST BE MOVED)</h1>
       <form onSubmit={handleFormSubmit}>
         <Box sx={{width:'50%', marginTop:'10px'}}>
           <Typography variant="h5">Color name</Typography>

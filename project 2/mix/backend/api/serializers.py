@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Calendars, CalendarStatus, Themes, ActiveTheme
+from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Skill, Experience, Education, Avatar
 User = get_user_model()
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -36,4 +36,41 @@ class ActiveThemeSerializer(serializers.ModelSerializer):
     theme_details = ThemesSerializer(source='theme',read_only=True)
     class Meta:
         model = ActiveTheme
+        fields = '__all__'
+
+class SkillSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Skill
+        fields = '__all__'
+    
+    
+class ProfileSerializer(serializers.ModelSerializer):
+    skill_name = serializers.SerializerMethodField()
+    skill = serializers.PrimaryKeyRelatedField(
+        queryset=Skill.objects.all(),
+        many=True
+    )
+    class Meta:
+        model = Profile
+        fields = '__all__'
+    
+    def get_skill_name(self, obj):
+        return [skill.name for skill in obj.skill.all()]
+
+class AvatarSerializer(serializers.ModelSerializer):
+    profiles = ProfileSerializer(source="profile", read_only=True)
+    class Meta:
+        model = Avatar
+        fields = '__all__'
+        
+class ExperienceSerializer(serializers.ModelSerializer):
+    profiles = ProfileSerializer(source="profile", read_only=True)
+    class Meta:
+        model = Experience
+        fields = '__all__'
+        
+class EducationSerializer(serializers.ModelSerializer):
+    profiles = ProfileSerializer(source="profile", read_only=True)
+    class Meta:
+        model = Education
         fields = '__all__'
