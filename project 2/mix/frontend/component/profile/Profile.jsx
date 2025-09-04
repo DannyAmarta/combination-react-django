@@ -102,7 +102,7 @@ const Profile = () => {
 
     const handleSubmit = (event) =>{
       event.preventDefault()
-      const token2 = localStorage.getItem('Bearer')
+      const email = localStorage.getItem('email')
       const formatted_skill = [];
       
       for (let i = 0; i < userData.skills.length; i++) {//string to index
@@ -115,11 +115,11 @@ const Profile = () => {
       }
       console.log('formatted', formatted_skill)
       console.log('userData', userData)
-        AxiosInstance.patch(`profile/${token2}`, 
+        AxiosInstance.patch(`profile/${email}/`, 
         { 
           firstName: userData.firstName, 
           lastName: userData.lastName,
-          email: userData.email,
+          email: email,
           phone: userData.phone,
           location: userData.phone,
           role: userData.role, 
@@ -130,7 +130,7 @@ const Profile = () => {
           // console.log('experience' ,id)
           // console.log('id', id) null
           const eduid2 = res.data.edu_id
-          AxiosInstance.patch(`experience/${res.data.exp_id}`,
+          AxiosInstance.patch(`experience/${res.data.exp_id}/`,
           {
             company: userData.experience[0].company,
             position: userData.experience[0].position, 
@@ -138,7 +138,7 @@ const Profile = () => {
             profile: res.data.id
           }).then((res)=>{
             console.log('submitted experience put', res.data)
-            AxiosInstance.patch(`education/${eduid2}`,
+            AxiosInstance.patch(`education/${eduid2}/`,
             {
               degree: userData.education[0].degree,
               institution: userData.education[0].institution, 
@@ -163,16 +163,15 @@ const Profile = () => {
       })
     }
 
-    const token = localStorage.getItem('Bearer')
-
-    AxiosInstance.get(`profile/${token}`).then((res)=>{
+    const email = localStorage.getItem('email')
+    AxiosInstance.get(`profile/${email}/`).then((res)=>{
       console.log('profile fetch first', res.data)
       if(res.data.is_creatted === true){
         console.log('fetch profile', res.data)
         setUserData({
           firstName: res.data.firstName,
           lastName: res.data.lastName,
-          email: res.data.email,
+          email: email,
           phone: res.data.phone,
           location: res.data.location,
           role: res.data.role,
@@ -194,7 +193,7 @@ const Profile = () => {
           ],
         })
         const eduid = res.data.edu_id
-        AxiosInstance.get(`experience/${res.data.exp_id}`).then((res)=>{
+        AxiosInstance.get(`experience/${res.data.exp_id}/`).then((res)=>{
           console.log('fetch exp', res.data)
           setUserData(prev => ({
             ...prev,
@@ -206,7 +205,7 @@ const Profile = () => {
             }
             ],
           }))
-          AxiosInstance.get(`education/${eduid}`).then((res)=>{
+          AxiosInstance.get(`education/${eduid}/`).then((res)=>{
             console.log('fetch edu', res.data)
             setUserData(prev => ({
               ...prev,
@@ -224,21 +223,21 @@ const Profile = () => {
 
       else{
         console.log('to be submit profile', userData)
-        const token2 = localStorage.getItem('Bearer')
+        const email = localStorage.getItem('email')
+        console.log('email', email)
         AxiosInstance.post('profile/', //post 1 profile
           { 
             firstName: userData.firstName, 
             lastName: userData.lastName,
-            email: userData.email,
+            email: email,
             phone: userData.phone,
             location: userData.location,
             role: userData.role, 
             skill: userData.skills,
-            token: token2,
             is_creatted: true
         }).then((res)=>{
           console.log('submitted profile post', res.data)
-          AxiosInstance.get(`profile/${token2}`)//get 1 profile 
+          AxiosInstance.get(`profile/${email}/`)//get 1 profile 
           .then((res)=>{
             console.log('take id', res.data)
             console.log('to be submit exp', userData.experience)
@@ -250,7 +249,7 @@ const Profile = () => {
               profile: res.data.id
             }).then((res)=>{
               console.log('submitted experience post', res.data)
-              AxiosInstance.patch(`profile/${token2}`,{ //patch 1 profile
+              AxiosInstance.patch(`profile/${email}/`,{ //patch 1 profile
                 exp_id: res.data.id
               }).then((res)=>{
                 console.log('last for uid', res.data)
@@ -262,7 +261,7 @@ const Profile = () => {
                   profile: res.data.id
                 }).then((res)=>{
                   console.log('submitted education post', res.data)
-                  AxiosInstance.patch(`profile/${token2}`,{ //patch 2 profile
+                  AxiosInstance.patch(`profile/${email}/`,{ //patch 2 profile
                     edu_id: res.data.id
                   }).then((res)=>{
                     console.log('last for uid', res.data)
@@ -306,13 +305,13 @@ const Profile = () => {
             {userData.role}
           </Typography>
         </Box> */}
-
+      
         <StyledCard sx={{ mb: 4 }}>
           <Typography variant="h6" mb={2}>Basic Information</Typography>
           <Grid container spacing={2}>
             <Grid>
               <Typography variant="subtitle2" color="textSecondary">Email</Typography>
-              <Typography>{userData.email}</Typography>
+              <Typography>{localStorage.getItem('email')}</Typography>
             </Grid>
             <Grid>
               <Typography variant="subtitle2" color="textSecondary">Phone</Typography>
@@ -342,7 +341,6 @@ const Profile = () => {
                 {[
                   { label: "First Name", value: "firstName" },
                   { label: "Last Name", value: "lastName" },
-                  { label: "Email", value: "email" },
                   { label: "Phone", value: "phone" },
                   { label: "Location", value: "location" }
                 ].map((field) => (
@@ -368,11 +366,21 @@ const Profile = () => {
         <Grid container spacing={4}>
           <Grid container spacing={2}>
             <Grid>
-              <StyledCard>
+              {/* <StyledCard>
                 <Typography variant="h6" mb={2}>Skills</Typography>
                 <Box display="flex" flexWrap="wrap" gap={1}>
                   {userData.skills?.map((skilld) => (
                     <Chip key={skill.find((data) => skilld === data.name)?.id} 
+                    label={skilld}
+                    variant="outlined" />
+                  ))}
+                </Box>
+              </StyledCard> */}
+              <StyledCard>
+                <Typography variant="h6" mb={2}>Skills</Typography>
+                <Box display="flex" flexWrap="wrap" gap={1}>
+                  {userData.skills?.map((skilld, index) => (
+                    <Chip key={index} 
                     label={skilld}
                     variant="outlined" />
                   ))}

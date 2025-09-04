@@ -14,7 +14,7 @@ function CustomizePage({themes}) {
                          <Box sx={{backgroundColor: theme.primary_color, wdith:'100%', height:'15px'}}></Box>
                          <Box sx={{backgroundColor: theme.secondary_color, wdith:'100%',height:'15px'}}></Box>
                          <Box>
-                            <a href={`/edit/${theme.id}`}> Edit {theme.name}</a>
+                            <a href={`/edit/${theme.id}/`}> Edit {theme.name}</a>
                          </Box>
                        
                     </Box>

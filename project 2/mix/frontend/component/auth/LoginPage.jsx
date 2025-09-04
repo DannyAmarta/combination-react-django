@@ -43,6 +43,7 @@ function LoginPage() {
       .then((res)=>{
         console.log('token', res.data)
         localStorage.setItem('Bearer', res.data.Bearer)
+        localStorage.setItem('email', res.data.email)
         // AxiosInstance.post('verify-token/',{
         //   token: res.data.token
         // })

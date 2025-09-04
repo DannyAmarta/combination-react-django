@@ -9,7 +9,7 @@ from django.contrib.auth import get_user_model
 import datetime
 import jwt
 from django.conf import settings
-from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill
+from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill, MyUser
 # from rest_framework.permissions import IsAuthenticated
 
 
@@ -24,6 +24,16 @@ class RegisterAPI(APIView):
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)
+    
+    def get(self, request, pk=None):
+        if pk:
+            queryset = MyUser.objects.get(pk=pk)
+            serializer = RegisterSerializer(queryset)
+            return Response(serializer.data, status=200)
+        # else:
+        #     queryset = MyUser.objects.all()
+        #     serializer = RegisterSerializer(queryset, many=True)
+        #     return Response(serializer.data, status=200)
         
 class LoginAPI(APIView):
     def post(self, request):
@@ -45,7 +55,7 @@ class LoginAPI(APIView):
             }
             token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
             
-            return Response({"Bearer": token}, status=200)
+            return Response({"Bearer": token, "email": email}, status=200)
         else:
             return Response(serializer.errors, status=400)
         
@@ -163,8 +173,8 @@ class ProfileAPI(APIView):
     # permission_classes = [IsAuthenticated]
     serializer_class = ProfileSerializer
     
-    def get(self, request, token=None): 
-        queryset = Profile.objects.filter(token=token).first()
+    def get(self, request, email=None): 
+        queryset = Profile.objects.filter(email=email).first()
         serializer = self.serializer_class(queryset)
         return Response(serializer.data)
     
@@ -176,8 +186,8 @@ class ProfileAPI(APIView):
         else:
             return Response(serializer.errors, status=400)
          
-    def patch(self, request, token=None):
-        profile = Profile.objects.filter(token=token).first()
+    def patch(self, request, email=None):
+        profile = Profile.objects.filter(email=email).first()
         serializer = ProfileSerializer(profile, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()

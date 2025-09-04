@@ -8,7 +8,7 @@ function DateInfo() {
   const [event, setEvent] = useState({})
 
   useEffect(() => {
-    AxiosInstance.get(`calendar/${id}`).then(res => {
+    AxiosInstance.get(`calendar/${id}/`).then(res => {
       setEvent(res.data)
     })
   }, [id])

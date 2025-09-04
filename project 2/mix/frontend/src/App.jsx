@@ -45,7 +45,7 @@ function App() {
   })): base === lightThemes? (switcher? darkThemes : lightThemes): base
  
   useEffect(()=>{
-    AxiosInstance.get('activetheme/1').then((res)=>{
+    AxiosInstance.get('activetheme/1/').then((res)=>{
       setCurrent(res.data)
       console.log('active', res.data)
     })
@@ -77,8 +77,8 @@ function App() {
             <Route element={<ProtectedView/>}>
               <Route path='home/' element={<Test/>}></Route>
               <Route path='schedule/' element={<Calendar/>}></Route>
-              <Route path='schedule/:id' element={<DateInfo/>}></Route>
-              <Route path="edit/:id" element={<EditThemes/>}></Route>
+              <Route path='schedule/:id/' element={<DateInfo/>}></Route>
+              <Route path="edit/:id/" element={<EditThemes/>}></Route>
               <Route path='customization/'
               element={
                 <>

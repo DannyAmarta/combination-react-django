@@ -3,24 +3,25 @@ from .views import RegisterAPI, LoginAPI, VerifyTokenView, CalendarsAPI, Calenda
 from django.conf import settings
 from django.conf.urls.static import static
 urlpatterns = [
-    path('register/', RegisterAPI.as_view(), name="register"),
+    path('register/', RegisterAPI.as_view(), name="register-post"),
+    path('register/<int:pk>/', RegisterAPI.as_view(), name="register"),
     path('login/', LoginAPI.as_view(), name="login"),
     path("verify-token/", VerifyTokenView.as_view(), name="verify-token"),
     
     path('calendar/', CalendarsAPI.as_view(), name="calendar-list"),
-    path('calendar/<int:pk>', CalendarsAPI.as_view(), name="calendar"),
+    path('calendar/<int:pk>/', CalendarsAPI.as_view(), name="calendar"),
     path('calendar-status/', CalendarStatusAPI.as_view(), name="calendar-status"),
     
     path('themes/', ThemesAPI.as_view(), name="themes"),
-    path('activetheme/<int:pk>', ActiveThemeAPI.as_view(), name="activetheme"),
+    path('activetheme/<int:pk>/', ActiveThemeAPI.as_view(), name="activetheme"),
     
     path('skill/', SkillAPI.as_view(), name="skill"),
     path('profile/', ProfileAPI.as_view(), name="profile-list"),
-    path('profile/<str:token>', ProfileAPI.as_view(), name="profile"),
+    path('profile/<str:email>/', ProfileAPI.as_view(), name="profile"),
     path('experience/', ExperienceAPI.as_view(), name="experience-list"),
-    path('experience/<int:pk>', ExperienceAPI.as_view(), name="experience"),
+    path('experience/<int:pk>/', ExperienceAPI.as_view(), name="experience"),
     path('education/', EducationAPI.as_view(), name="education-list"),
-    path('education/<int:pk>', EducationAPI.as_view(), name="education"),
+    path('education/<int:pk>/', EducationAPI.as_view(), name="education"),
     path('avatar/', AvatarAPI.as_view(), name="avatar"),
     
 ]

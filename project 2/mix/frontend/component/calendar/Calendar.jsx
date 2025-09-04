@@ -58,7 +58,7 @@ export default function Calendar() {
   }
   //Full event details
   const handleEventClick = (data) => {
-    navigate(`${data.event.id}`)
+    navigate(`${data.event.id}/`)
   }
   //popOver description status
   const handleEventDidMount = (info) => {
@@ -74,7 +74,7 @@ export default function Calendar() {
   const handleEventChange = (changeInfo) => {
     const updatedEvent = changeInfo.event;
 
-    AxiosInstance.put(`calendar/${updatedEvent.id}`, {
+    AxiosInstance.put(`calendar/${updatedEvent.id}/`, {
       title: updatedEvent.title,
       start: updatedEvent.startStr,
       end: updatedEvent.endStr,

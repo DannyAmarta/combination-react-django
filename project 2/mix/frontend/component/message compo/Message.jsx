@@ -12,7 +12,6 @@ function Message({label, background}) {
             top:'10px',
             display:'flex'
         }}
-        fullWidth
         >
             {label}
     </Box>

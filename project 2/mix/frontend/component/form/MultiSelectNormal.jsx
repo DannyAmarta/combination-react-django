@@ -36,9 +36,12 @@ export default function MultiSelectNormal({label, data, value, disabled, onChang
           input={<OutlinedInput id="select-multiple-chip" label={label} />}
           renderValue={(selected) => (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-              {selected?.map((value) => (
-                <Chip key={data.find(data => value === data.name)?.id} label={value} />
+              {selected?.map((value, index) => (
+                <Chip key={`${value}-${index}`} label={value} />
               ))}
+              {/* {selected?.map((value) => (
+                <Chip key={data.find(data => value === data.name)?.id} label={value} />
+              ))} */}
             </Box>
           )}
           MenuProps={MenuProps}

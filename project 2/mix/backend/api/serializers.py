@@ -45,6 +45,7 @@ class SkillSerializer(serializers.ModelSerializer):
     
     
 class ProfileSerializer(serializers.ModelSerializer):
+    user_details = RegisterSerializer(source='register', read_only=True)
     skill_name = serializers.SerializerMethodField()
     skill = serializers.PrimaryKeyRelatedField(
         queryset=Skill.objects.all(),
@@ -52,8 +53,14 @@ class ProfileSerializer(serializers.ModelSerializer):
     )
     class Meta:
         model = Profile
-        fields = '__all__'
-    
+        fields = [
+            'id', 'exp_id', 'edu_id',
+            'firstName', 'lastName', 'email', 'phone', 
+            'location', 'role', 'skill', 'skill_name',
+            'is_creatted', 'user_details'
+        ]
+        read_only_fields = ['uid']
+        
     def get_skill_name(self, obj):
         return [skill.name for skill in obj.skill.all()]
 
