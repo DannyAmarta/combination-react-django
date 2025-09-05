@@ -1,6 +1,5 @@
 from django.urls import path
 from .views import RegisterAPI, LoginAPI, VerifyTokenView, CalendarsAPI, CalendarStatusAPI, ThemesAPI, ActiveThemeAPI, ProfileAPI, ExperienceAPI, EducationAPI, AvatarAPI, SkillAPI
-from django.conf import settings
 from django.conf.urls.static import static
 urlpatterns = [
     path('register/', RegisterAPI.as_view(), name="register-post"),
@@ -10,6 +9,8 @@ urlpatterns = [
     
     path('calendar/', CalendarsAPI.as_view(), name="calendar-list"),
     path('calendar/<int:pk>/', CalendarsAPI.as_view(), name="calendar"),
+    path('calendar/private/<str:email>/', CalendarsAPI.as_view(), name="calendar-private"),
+    path('calendar/private/<str:email>/<int:pk>/', CalendarsAPI.as_view(), name="calendar-private-list"),
     path('calendar-status/', CalendarStatusAPI.as_view(), name="calendar-status"),
     
     path('themes/', ThemesAPI.as_view(), name="themes"),
@@ -22,10 +23,7 @@ urlpatterns = [
     path('experience/<int:pk>/', ExperienceAPI.as_view(), name="experience"),
     path('education/', EducationAPI.as_view(), name="education-list"),
     path('education/<int:pk>/', EducationAPI.as_view(), name="education"),
-    path('avatar/', AvatarAPI.as_view(), name="avatar"),
+    path('avatar/', AvatarAPI.as_view(), name="avatar-list"),
+    path('avatar/<int:pk>/', AvatarAPI.as_view(), name="avatar"),
     
 ]
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    
-    # http://127.0.0.1:8000/media/images/filename.jpg

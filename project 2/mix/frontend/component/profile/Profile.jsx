@@ -89,16 +89,16 @@ const Profile = () => {
     // Add save logic here
   };
 
-  // const handleImageUpload = (event) => {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     const reader = new FileReader();
-  //     reader.onloadend = () => {
-  //       setUserData({ ...userData, avatar: reader.result });
-  //     };
-  //     reader.readAsDataURL(file);
-  //   }
-  // };
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setUserData({ ...userData, avatar: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
     const handleSubmit = (event) =>{
       event.preventDefault()
@@ -119,9 +119,8 @@ const Profile = () => {
         { 
           firstName: userData.firstName, 
           lastName: userData.lastName,
-          email: email,
           phone: userData.phone,
-          location: userData.phone,
+          location: userData.location,
           role: userData.role, 
           skill: formatted_skill,
         }).then((res)=>{
@@ -130,6 +129,7 @@ const Profile = () => {
           // console.log('experience' ,id)
           // console.log('id', id) null
           const eduid2 = res.data.edu_id
+          const avaid2 = res.data.ava_id
           AxiosInstance.patch(`experience/${res.data.exp_id}/`,
           {
             company: userData.experience[0].company,
@@ -146,7 +146,16 @@ const Profile = () => {
               profile: res.data.profile
             }).then((res)=>{
               console.log('submitted education put', res.data)
-              
+              console.log('avatar', userData.avatar)
+              AxiosInstance.patch(`avatar/${avaid2}/`,
+              {
+                avatar: userData.avatar,
+                profile: res.data.profile
+              }).then((res)=>{
+                console.log('submitted avatar put', res.data)
+                
+                
+              })
               
             })
             
@@ -193,6 +202,7 @@ const Profile = () => {
           ],
         })
         const eduid = res.data.edu_id
+        const avaid = res.data.ava_id
         AxiosInstance.get(`experience/${res.data.exp_id}/`).then((res)=>{
           console.log('fetch exp', res.data)
           setUserData(prev => ({
@@ -217,6 +227,14 @@ const Profile = () => {
               }
               ],
             }))
+            AxiosInstance.get(`avatar/${avaid}/`).then((res)=>{
+              console.log('fetch ava', res.data)
+              setUserData(prev => ({
+                ...prev,
+                avatar: res.data.avatar,
+              }))
+              
+            })
           })
         })  
       }
@@ -252,7 +270,7 @@ const Profile = () => {
               AxiosInstance.patch(`profile/${email}/`,{ //patch 1 profile
                 exp_id: res.data.id
               }).then((res)=>{
-                console.log('last for uid', res.data)
+                console.log('last exp id', res.data)
                 AxiosInstance.post(`education/`, //post 1 edu
                 {
                   degree: userData.education[0].degree,
@@ -264,7 +282,20 @@ const Profile = () => {
                   AxiosInstance.patch(`profile/${email}/`,{ //patch 2 profile
                     edu_id: res.data.id
                   }).then((res)=>{
-                    console.log('last for uid', res.data)
+                    console.log('last edu id', res.data)
+                    AxiosInstance.post(`avatar/`, //post 1 edu
+                    {
+                      avatar: userData.avatar,
+                      profile: res.data.id
+                    }).then((res)=>{
+                      console.log('submitted avatar post', res.data)
+                      AxiosInstance.patch(`profile/${email}/`,{ //patch 2 profile
+                        ava_id: res.data.id
+                      }).then((res)=>{
+                        console.log('last ava id', res.data)
+                        
+                      })
+                    })
                   })
                 })
               })
@@ -283,7 +314,7 @@ const Profile = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <StyledCard>
-        {/* <Box textAlign="center" mb={4}>
+        <Box textAlign="center" mb={4}>
           <input
             type="file"
             accept="image/*"
@@ -304,7 +335,7 @@ const Profile = () => {
           <Typography variant="subtitle1" color="textSecondary">
             {userData.role}
           </Typography>
-        </Box> */}
+        </Box>
       
         <StyledCard sx={{ mb: 4 }}>
           <Typography variant="h6" mb={2}>Basic Information</Typography>

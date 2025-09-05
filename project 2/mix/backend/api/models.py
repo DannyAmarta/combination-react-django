@@ -36,20 +36,11 @@ class MyUser(AbstractUser):
         if self.password and not self.password.startswith("pbkdf2_"):
             self.password = make_password(self.password)
         super().save(*args, **kwargs)
-
+    
 class CalendarStatus(models.Model):
     status = models.CharField(max_length=100)
     def __str__(self):
         return self.status
-    
-class Calendars(models.Model):
-    title = models.CharField(max_length=100, unique=True)
-    start = models.DateField()
-    end = models.DateField()
-    status = models.CharField(max_length=100, default="")
-    description = models.CharField(max_length=1000, default="")
-    def __str__(self):
-        return self.title
 
 class Themes(models.Model): 
     name = models.CharField(max_length=200)
@@ -67,6 +58,7 @@ class ActiveTheme(models.Model):
     created = models.DateTimeField(auto_now_add=True)
     modified = models.DateTimeField(auto_now=True)
 
+
 class Skill(models.Model):
     name = models.CharField(max_length=100)
     def __str__(self):
@@ -75,6 +67,7 @@ class Skill(models.Model):
 class Profile(models.Model):
     exp_id = models.IntegerField(null=True, blank=True, default=None)
     edu_id = models.IntegerField(null=True, blank=True, default=None)
+    ava_id = models.IntegerField(null=True, blank=True, default=None)
     firstName = models.CharField(max_length=100, default="")
     lastName = models.CharField(max_length=100, default="")
     email = models.EmailField(max_length=255,unique=True, default="example@example.com")
@@ -86,10 +79,6 @@ class Profile(models.Model):
     
     def __str__(self):
         return self.email
-    
-class Avatar(models.Model):
-    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
-    avatar = models.ImageField(upload_to='avatars/')
 
 class Experience(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
@@ -103,4 +92,17 @@ class Education(models.Model):
     institution = models.CharField(max_length=100)
     year = models.CharField(max_length=4)
     
-    
+class Avatar(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    avatar = models.CharField(max_length=20000000000)
+    # avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+
+class Calendars(models.Model):
+    email = models.EmailField(max_length=255, default="example@example.com")
+    title = models.CharField(max_length=100, unique=True)
+    start = models.DateField()
+    end = models.DateField()
+    status = models.CharField(max_length=100, default="")
+    description = models.CharField(max_length=1000, default="")
+    def __str__(self):
+        return self.title

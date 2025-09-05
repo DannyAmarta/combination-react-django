@@ -8,6 +8,8 @@ from .authentication import JWTAuthentication
 from django.contrib.auth import get_user_model
 import datetime
 import jwt
+import base64
+from django.core.files.base import ContentFile
 from django.conf import settings
 from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill, MyUser
 # from rest_framework.permissions import IsAuthenticated
@@ -87,23 +89,28 @@ class CalendarsAPI(APIView):
         else:
             return Response(serializer.errors, status=400)
         
-    def get(self, request, pk=None):
+    def get(self, request, email=None, pk=None):
+        target_email = email if email else 'example@example.com'
         if pk:
-            queryset = Calendars.objects.get(pk=pk)
+            queryset = Calendars.objects.get(email=target_email, pk=pk)
             serializer = self.serializer_class(queryset)
-            return Response(serializer.data, status=200)    
+            return Response(serializer.data, status=200)   
         else:
-            queryset = Calendars.objects.all()
+            queryset = Calendars.objects.filter(email=target_email)
             serializer = self.serializer_class(queryset, many=True)
             return Response(serializer.data, status=200)
         
-    def put(self, request, pk=None):
-        queryset = Calendars.objects.get(pk=pk)
-        serializer = self.serializer_class(queryset, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=200)    
-        return Response(serializer.data, status=200)
+    def patch(self, request, email=None, pk=None):
+        target_email = email if email else 'example@example.com'
+        if pk:
+            queryset = Calendars.objects.get(email=target_email, pk=pk)
+            serializer = self.serializer_class(queryset, data=request.data)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data, status=200)    
+            return Response(serializer.data, status=200)
+        else:
+            return Response(serializer.errors, status=400)
 
 class ThemesAPI(APIView): 
     serializer_class = ThemesSerializer
@@ -248,6 +255,18 @@ class EducationAPI(APIView):
 class AvatarAPI(APIView):
     serializer_class = AvatarSerializer
     
+    # def post(self, request):
+    #     avatar_data = request.data.get('avatar')
+    #     if avatar_data.startswith('data:image'):
+    #         format, imgstr = avatar_data.split(';base64,') #format untuk ambil png(ext), img utk url
+    #         ext = format.split('/')[-1]
+    #         avatar_file = ContentFile(base64.b64decode(imgstr), name=f'avatar.{ext}')
+    #         Avatar.avatar.save(avatar_file.name, avatar_file)
+    #         return Response({"message":"avatar saved"})
+    #     else:
+    #         return Response({"message":"the file is not image"})
+            
+       
     def post(self, request):
         serializer = self.serializer_class(data=request.data)
         if serializer.is_valid():
@@ -256,13 +275,16 @@ class AvatarAPI(APIView):
         else:
             return Response(serializer.errors, status=400)
         
-    def put(self,request,pk=None):
-        avatar = Avatar.objects.get(pk=pk)
-        serializer = self.serializer_class(avatar, data=request.data)
+    def patch(self, request,pk=None):
+        avatar = Avatar.objects.filter(pk=pk).first()
+        serializer = self.serializer_class(avatar, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)
-
-
+    
+    def get(self, request, pk=None): 
+        queryset = Avatar.objects.filter(pk=pk).first()
+        serializer = self.serializer_class(queryset)
+        return Response(serializer.data)

@@ -8,6 +8,13 @@ function DateInfo() {
   const [event, setEvent] = useState({})
 
   useEffect(() => {
+    const email = localStorage.getItem('email')
+    email?
+    AxiosInstance.get(`calendar/private/${email}/${id}/`).then(res => {
+      setEvent(res.data)
+    })
+   
+    :
     AxiosInstance.get(`calendar/${id}/`).then(res => {
       setEvent(res.data)
     })

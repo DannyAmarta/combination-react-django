@@ -54,7 +54,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = [
-            'id', 'exp_id', 'edu_id',
+            'id', 'exp_id', 'edu_id', 'ava_id',
             'firstName', 'lastName', 'email', 'phone', 
             'location', 'role', 'skill', 'skill_name',
             'is_creatted', 'user_details'
@@ -64,12 +64,6 @@ class ProfileSerializer(serializers.ModelSerializer):
     def get_skill_name(self, obj):
         return [skill.name for skill in obj.skill.all()]
 
-class AvatarSerializer(serializers.ModelSerializer):
-    profiles = ProfileSerializer(source="profile", read_only=True)
-    class Meta:
-        model = Avatar
-        fields = '__all__'
-        
 class ExperienceSerializer(serializers.ModelSerializer):
     profiles = ProfileSerializer(source="profile", read_only=True)
     class Meta:
@@ -81,3 +75,10 @@ class EducationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Education
         fields = '__all__'
+        
+class AvatarSerializer(serializers.ModelSerializer):
+    profiles = ProfileSerializer(source="profile", read_only=True)
+    class Meta:
+        model = Avatar
+        fields = '__all__'
+        

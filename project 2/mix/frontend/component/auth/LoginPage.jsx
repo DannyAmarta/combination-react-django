@@ -52,7 +52,7 @@ function LoginPage() {
             setRealMsg(true)
             // console.log('result', result)
             setTimeout(()=>{
-              navigate('home/')
+              navigate('settings/')
             },5000)
         }
       )

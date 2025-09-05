@@ -28,12 +28,23 @@ export default function Calendar() {
   const [option, setOption] = useState([]) 
   const [selected, setSelected] = useState([]) 
   useEffect(()=>{
+    const email = localStorage.getItem('email')
+    email?
+    AxiosInstance.get(`calendar/private/${email}/`).then((res)=>{
+      console.log('calendardata', res.data)
+      setCalendar(res.data)
+      setOption([...new Set(res.data.map((event)=>event.status))])
+      setSelected([...new Set(res.data.map((event)=>event.status))])
+    })
+    
+    :
     AxiosInstance.get('calendar/').then((res)=>{
       console.log('calendardata', res.data)
       setCalendar(res.data)
       setOption([...new Set(res.data.map((event)=>event.status))])
       setSelected([...new Set(res.data.map((event)=>event.status))])
     })
+   
   },[])
 
 
@@ -74,7 +85,9 @@ export default function Calendar() {
   const handleEventChange = (changeInfo) => {
     const updatedEvent = changeInfo.event;
 
-    AxiosInstance.put(`calendar/${updatedEvent.id}/`, {
+    const email = localStorage.getItem('email')
+    email?
+    AxiosInstance.patch(`calendar/private/${email}/${updatedEvent.id}/`, {
       title: updatedEvent.title,
       start: updatedEvent.startStr,
       end: updatedEvent.endStr,
@@ -83,6 +96,18 @@ export default function Calendar() {
     }).then((res)=>{
       console.log('put', res.data)
     })
+
+    :
+    AxiosInstance.patch(`calendar/${updatedEvent.id}/`, {
+      title: updatedEvent.title,
+      start: updatedEvent.startStr,
+      end: updatedEvent.endStr,
+      status: updatedEvent.extendedProps.status,
+      description: updatedEvent.extendedProps.description
+    }).then((res)=>{
+      console.log('put', res.data)
+    })
+    
   }
 
   return (

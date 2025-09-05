@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router'
 import CalenderField from '../form/CalenderField';
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
-import SelectField from '../form/SelectField';
+import SelectField from '../form/SelectFieldCalendar';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -43,18 +43,39 @@ export default function MyModal({modal, setModal, clicked}) {
     onSubmit: (values) => {
       const formatted_start = dayjs(start).format("YYYY-MM-DD")
       const formatted_end = dayjs(end).format("YYYY-MM-DD")
+
+      console.log('values', values)
+      console.log('formatted_start', formatted_start)
+      console.log('formatted_end', formatted_end)
+      
+      const email = localStorage.getItem('email')
+      email?
       
       AxiosInstance.post('calendar/', {
         title: values.title,
-        status: values.status,
         start: formatted_start,
         end: formatted_end,
-        description: values.description
+        status: values.status,
+        description: values.description,
+        email: email,
       })
       .then((res)=>{
         console.log('submitted date', res.data)
         window.location.reload()
       })
+      :
+      AxiosInstance.post('calendar/', {
+        title: values.title,
+        start: formatted_start,
+        end: formatted_end,
+        status: values.status,
+        description: values.description,
+      })
+      .then((res)=>{
+        console.log('submitted date', res.data)
+        window.location.reload()
+      })
+
     }
   });
 
