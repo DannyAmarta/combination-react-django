@@ -60,7 +60,7 @@ export default function MyModal({modal, setModal, clicked}) {
         email: email,
       })
       .then((res)=>{
-        console.log('submitted date', res.data)
+        console.log('submitted private date', res.data)
         window.location.reload()
       })
       :
@@ -72,7 +72,7 @@ export default function MyModal({modal, setModal, clicked}) {
         description: values.description,
       })
       .then((res)=>{
-        console.log('submitted date', res.data)
+        console.log('submitted public date', res.data)
         window.location.reload()
       })
 

@@ -8,7 +8,7 @@ import {Routes, Route, useLocation } from "react-router";
 import Calendar from '../component/calendar/Calendar';
 import Test from '../component/Test';
 import DateInfo from '../component/calendar/DateInfo';
-import { ThemeProvider } from '@emotion/react'
+import { ThemeProvider } from '@mui/material/styles'
 import { useEffect } from 'react';
 import { useState } from 'react';
 import lightThemes from '../component/Themes/lightThemes';
@@ -19,8 +19,9 @@ import NewThemes from '../component/Themes/newThemes';
 import CustomizePage from '../component/Themes/CustomizePage';
 import EditThemes from '../component/Themes/editThemes';
 import CurrentTheme from '../component/Themes/currentThemes';
-import ChatBoard from '../component/chat/ChattBoard';
 import Profile from '../component/profile/Profile';
+import ChatFull from '../component/chat/ChatFull';
+import ThemeContext from './ThemeContext';
 
 
 function App() {
@@ -61,38 +62,44 @@ function App() {
   useEffect(()=>{
     setTheme(current.theme)
   },[current])
+
   return (
     <>
     {
-    myLocation.pathname === '/' || myLocation.pathname === '/register/' ? 
+    myLocation.pathname === '/' 
+    || myLocation.pathname === '/register/' 
+    // || myLocation.pathname === '/forum/' 
+    ? 
       <Routes>
         <Route path='/' element={<LoginPage/>}></Route>
         <Route path='register/' element={<RegisterPage/>}></Route>
       </Routes>
       :
-      <ThemeProvider theme={create_current}>
-        <MyDrawer
-        content={
-          <Routes>
-            <Route element={<ProtectedView/>}>
-              <Route path='home/' element={<Test/>}></Route>
-              <Route path='schedule/' element={<Calendar/>}></Route>
-              <Route path='schedule/:id/' element={<DateInfo/>}></Route>
-              <Route path="edit/:id/" element={<EditThemes/>}></Route>
-              <Route path='customization/'
-              element={
-                <>
-                <CustomizePage themes={option}/>
-                <CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>
-                <NewThemes/>
-              </>}
-              >
-              </Route>
-              <Route path='forum/' element={<ChatBoard/>}></Route>
-              <Route path='settings/' element={<Profile/>}></Route>
+        <ThemeProvider theme={create_current}>
+          <MyDrawer
+          content={
+            <ThemeContext.Provider value={create_current}>
+            <Routes>
+              <Route element={<ProtectedView/>}>
+                <Route path='forum/' element={<ChatFull/>}></Route>
+                <Route path='home/' element={<Test/>}></Route>
+                <Route path='schedule/' element={<Calendar/>}></Route>
+                <Route path='schedule/:id/' element={<DateInfo/>}></Route>
+                <Route path="edit/:id/" element={<EditThemes/>}></Route>
+                <Route path='customization/'
+                element={
+                  <>
+                  <CustomizePage themes={option}/>
+                  <CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>
+                  <NewThemes/>
+                </>}
+                >
+                </Route>
+                <Route path='settings/' element={<Profile/>}></Route>
 
-            </Route>
-          </Routes>
+              </Route>
+            </Routes>
+        </ThemeContext.Provider>
        }
         value={switcher}
         onChange={onHandleChange}

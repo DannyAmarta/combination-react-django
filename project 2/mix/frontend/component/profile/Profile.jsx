@@ -153,7 +153,14 @@ const Profile = () => {
                 profile: res.data.profile
               }).then((res)=>{
                 console.log('submitted avatar put', res.data)
-                
+                AxiosInstance.patch(`channel/${email}/`,
+                {
+                  photourl: userData.avatar,
+                }).then((res)=>{
+                  console.log('submitted channel put', res.data)
+                  
+                  
+                })
                 
               })
               
@@ -293,7 +300,14 @@ const Profile = () => {
                         ava_id: res.data.id
                       }).then((res)=>{
                         console.log('last ava id', res.data)
-                        
+                        AxiosInstance.post(`channel/`, //post channel
+                        {
+                          email: email,
+                          photourl: userData.avatar
+                        }).then((res)=>{
+                          console.log('submitted channel post', res.data)
+                        })
+
                       })
                     })
                   })

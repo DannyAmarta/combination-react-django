@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import RegisterAPI, LoginAPI, VerifyTokenView, CalendarsAPI, CalendarStatusAPI, ThemesAPI, ActiveThemeAPI, ProfileAPI, ExperienceAPI, EducationAPI, AvatarAPI, SkillAPI
+from .views import RegisterAPI, LoginAPI, VerifyTokenView, CalendarsAPI, CalendarStatusAPI, ThemesAPI, ActiveThemeAPI, ProfileAPI, ExperienceAPI, EducationAPI, AvatarAPI, SkillAPI, ChannelAPI, MessageAPI
 from django.conf.urls.static import static
 urlpatterns = [
     path('register/', RegisterAPI.as_view(), name="register-post"),
@@ -26,4 +26,10 @@ urlpatterns = [
     path('avatar/', AvatarAPI.as_view(), name="avatar-list"),
     path('avatar/<int:pk>/', AvatarAPI.as_view(), name="avatar"),
     
+    path('channel/', ChannelAPI.as_view(), name="channel"),
+    path('channel/<int:pk>/', ChannelAPI.as_view(), name="channel"),
+    path('channel/<str:email>/', ChannelAPI.as_view(), name="channel"),
+    path('message/', MessageAPI.as_view(), name="message-all"),
+    path('message/<str:email>/', MessageAPI.as_view(), name="message-private"),
+    path('message/<str:email>/<int:pk>/', MessageAPI.as_view(), name="message"),
 ]

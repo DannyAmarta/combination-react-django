@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Skill, Experience, Education, Avatar
+from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Skill, Experience, Education, Avatar, Channel, Message
+from django.utils import timezone
+import pytz
 User = get_user_model()
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -82,3 +84,28 @@ class AvatarSerializer(serializers.ModelSerializer):
         model = Avatar
         fields = '__all__'
         
+class ChannelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Channel
+        fields = '__all__'
+
+class MessageSerializer(serializers.ModelSerializer):
+    channels = ChannelSerializer(source="channel", read_only=True)
+    timestamp = serializers.SerializerMethodField(read_only=True)
+    class Meta:
+        model = Message
+        fields = '__all__'
+    
+    def get_timestamp(self, obj):
+        ts = obj.timestamp
+
+        # 1️⃣ If naive, assume UTC
+        if timezone.is_naive(ts):
+            ts = timezone.make_aware(ts, pytz.UTC)
+
+        # 2️⃣ Convert to WIB explicitly
+        wib = pytz.timezone('Asia/Jakarta')
+        local_time = ts.astimezone(wib)
+
+        # 3️⃣ Format for React
+        return local_time.strftime("%Y-%m-%d %H:%M")

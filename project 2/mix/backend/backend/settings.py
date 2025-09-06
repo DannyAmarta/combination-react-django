@@ -65,6 +65,8 @@ CORS_ALLOWED_ORIGINS = [
 #         "api.authentication.JWTAuthentication",
 #     ]
 # }
+
+
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]

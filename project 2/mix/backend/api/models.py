@@ -70,7 +70,7 @@ class Profile(models.Model):
     ava_id = models.IntegerField(null=True, blank=True, default=None)
     firstName = models.CharField(max_length=100, default="")
     lastName = models.CharField(max_length=100, default="")
-    email = models.EmailField(max_length=255,unique=True, default="example@example.com")
+    email = models.EmailField(max_length=255,unique=True , default="example@example.com")
     phone = models.CharField(max_length=30)
     location = models.CharField(max_length=100)
     role = models.CharField(max_length=50)
@@ -99,10 +99,27 @@ class Avatar(models.Model):
 
 class Calendars(models.Model):
     email = models.EmailField(max_length=255, default="example@example.com")
-    title = models.CharField(max_length=100, unique=True)
+    title = models.CharField(max_length=100)
     start = models.DateField()
     end = models.DateField()
     status = models.CharField(max_length=100, default="")
     description = models.CharField(max_length=1000, default="")
     def __str__(self):
         return self.title
+
+class Channel(models.Model):
+    email = models.EmailField(max_length=255, default="example@example.com")
+    photourl = models.CharField(max_length=20000000000)
+    def __str__(self):
+        return self.email
+    
+class Message(models.Model):
+    email = models.EmailField(max_length=255, default="example@example.com")
+    channel =  models.ForeignKey(Channel, on_delete=models.CASCADE)
+    message = models.CharField(max_length=1000)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    to = models.EmailField(max_length=255, default="example@example.com")
+
+    
+
+    

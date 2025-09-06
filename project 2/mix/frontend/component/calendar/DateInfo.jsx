@@ -12,11 +12,13 @@ function DateInfo() {
     email?
     AxiosInstance.get(`calendar/private/${email}/${id}/`).then(res => {
       setEvent(res.data)
+      console.log('each private data', res.data)
     })
-   
+    
     :
     AxiosInstance.get(`calendar/${id}/`).then(res => {
       setEvent(res.data)
+      console.log('each public data', res.data)
     })
   }, [id])
 

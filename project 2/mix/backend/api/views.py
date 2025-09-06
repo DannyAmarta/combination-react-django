@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .serializers import RegisterSerializer, LoginSerializer, CalendarsSerializer, CalendarStatusSerializer, ThemesSerializer, ActiveThemeSerializer, ProfileSerializer, ExperienceSerializer, EducationSerializer, AvatarSerializer, SkillSerializer
+from .serializers import RegisterSerializer, LoginSerializer, CalendarsSerializer, CalendarStatusSerializer, ThemesSerializer, ActiveThemeSerializer, ProfileSerializer, ExperienceSerializer, EducationSerializer, AvatarSerializer, SkillSerializer, ChannelSerializer, MessageSerializer
 from rest_framework import permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -8,10 +8,8 @@ from .authentication import JWTAuthentication
 from django.contrib.auth import get_user_model
 import datetime
 import jwt
-import base64
-from django.core.files.base import ContentFile
 from django.conf import settings
-from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill, MyUser
+from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill, MyUser, Channel, Message
 # from rest_framework.permissions import IsAuthenticated
 
 
@@ -199,7 +197,8 @@ class ProfileAPI(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
-        return Response(serializer.errors, status=400)
+        else:
+            return Response(serializer.errors, status=400)
    
     
 class ExperienceAPI(APIView):
@@ -219,7 +218,8 @@ class ExperienceAPI(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
-        return Response(serializer.errors, status=400)
+        else:
+            return Response(serializer.errors, status=400)
     
     
     def get(self, request, pk=None): 
@@ -288,3 +288,67 @@ class AvatarAPI(APIView):
         queryset = Avatar.objects.filter(pk=pk).first()
         serializer = self.serializer_class(queryset)
         return Response(serializer.data)
+    
+class ChannelAPI(APIView):
+    serializer_class = ChannelSerializer
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+    
+    def get(self, request, email=None, pk=None):
+        if email:
+            channel = Channel.objects.filter(email=email).first()
+            serializer = self.serializer_class(channel)
+            return Response(serializer.data)
+        else:
+            if pk:
+                channel = Channel.objects.filter(pk=pk).first()
+                serializer = self.serializer_class(channel)
+                return Response(serializer.data)
+            else:
+                channel = Channel.objects.all()
+                serializer = self.serializer_class(channel, many=True)
+                return Response(serializer.data)
+
+    def patch(self, request, email=None):
+        channel = Channel.objects.filter(email=email).first()
+        serializer = self.serializer_class(channel, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+        
+class MessageAPI(APIView):
+    serializer_class = MessageSerializer
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+    
+    def get(self, request, email=None):
+        message = Message.objects.filter(email=email)
+        serializer = self.serializer_class(message, many=True)
+        return Response(serializer.data)
+    
+    def patch(self, request, email=None, pk=None):
+        message = Message.objects.filter(email=email, pk=pk).first()
+        serializer = self.serializer_class(message, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors, status=400)
+        
+    def delete(self, request, email=None, pk=None):
+        message = Message.objects.filter(email=email, pk=pk).first()
+        message.delete()
+        return Response(status=204)
+        

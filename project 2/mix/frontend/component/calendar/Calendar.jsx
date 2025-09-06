@@ -31,7 +31,7 @@ export default function Calendar() {
     const email = localStorage.getItem('email')
     email?
     AxiosInstance.get(`calendar/private/${email}/`).then((res)=>{
-      console.log('calendardata', res.data)
+      console.log('fetch private calendardata', res.data)
       setCalendar(res.data)
       setOption([...new Set(res.data.map((event)=>event.status))])
       setSelected([...new Set(res.data.map((event)=>event.status))])
@@ -39,7 +39,7 @@ export default function Calendar() {
     
     :
     AxiosInstance.get('calendar/').then((res)=>{
-      console.log('calendardata', res.data)
+      console.log('fetch public calendardata', res.data)
       setCalendar(res.data)
       setOption([...new Set(res.data.map((event)=>event.status))])
       setSelected([...new Set(res.data.map((event)=>event.status))])
@@ -94,7 +94,7 @@ export default function Calendar() {
       status: updatedEvent.extendedProps.status,
       description: updatedEvent.extendedProps.description
     }).then((res)=>{
-      console.log('put', res.data)
+      console.log('patch private data', res.data)
     })
 
     :
@@ -105,7 +105,7 @@ export default function Calendar() {
       status: updatedEvent.extendedProps.status,
       description: updatedEvent.extendedProps.description
     }).then((res)=>{
-      console.log('put', res.data)
+      console.log('patch public data', res.data)
     })
     
   }
