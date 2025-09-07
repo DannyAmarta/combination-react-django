@@ -45,11 +45,8 @@ function EditThemes() {
   }
   const handleFormSubmit = (event) => {
     event.preventDefault()
-    AxiosInstance.put(`themes/${myId}/`, submittedValue)
-    .then(()=>{
-        setTimeout(()=>{
-            navigate('/')
-        },1000)
+    AxiosInstance.put(`themes/${myId}/`, submittedValue).then(()=>{
+      console.log('edit themes', res.data)
     })
   }
   // console.log("PrimaryColor",PrimaryColor)
@@ -57,6 +54,7 @@ function EditThemes() {
 
   const GetData = () => {
     AxiosInstance.get(`themes/${myId}/`).then((res)=>{
+      console.log('get themes by id', res.data)
         setName(res.data.name)
         setMode(res.data.mode)
         setPrimaryColor(res.data.primary_color)

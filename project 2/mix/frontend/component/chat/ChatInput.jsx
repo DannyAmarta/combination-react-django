@@ -58,7 +58,7 @@ export const ChatInput = ({setId, friend}) => {
       <form className={classes.wrapForm} onSubmit={handleSubmit}>
         <TextField
           id="standard-text"
-          label="メッセージを入力"
+          label="Type a message"
           className={classes.wrapText}
           value={input}
           onChange={(e)=>{setInput(e.target.value)}}

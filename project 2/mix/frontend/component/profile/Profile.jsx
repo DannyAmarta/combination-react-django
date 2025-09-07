@@ -344,7 +344,7 @@ const Profile = () => {
             </ProfileAvatar>
           </label>
           <Typography variant="h4" mt={2}>
-            {userData.firstName} {userData.lastName}
+            {userData.email}
           </Typography>
           <Typography variant="subtitle1" color="textSecondary">
             {userData.role}

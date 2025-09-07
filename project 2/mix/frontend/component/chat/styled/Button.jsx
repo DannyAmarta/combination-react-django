@@ -1,47 +1,47 @@
 import styled from "styled-components";
 
 export const ButtonContainer = styled.div`
-    display: ${ props => props.device === 'mobile' ? 'none' : 'flex'};
-    flex: ${ props => props.flex ? props.flex : '1'};
-    align-items: flex-end;
+  display: flex;
+  flex: 1;
+  align-items: center;
 
-    @media (max-width: 820px) {
-        display: flex;
+  /* desktop defaults */
+  & a, button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1.2em;
+    width: 3.9em;
+    height: 3.9em;
+    border: none;
+    border-radius: 1.4em;
+    background: ${props =>
+      props.active
+        ? "var(--blue-active-color)"
+        : "var(--secondry-color-dark-palette)"};
+    aspect-ratio: 1/1;
+    transition: 0.3s ease-in-out all;
+    cursor: pointer;
+  }
+
+  & svg {
+    width: 2em;
+    height: 2em;
+    fill: ${props => (props.active ? "#fff" : "#737373")};
+    transition: 0.3s ease-in-out all;
+  }
+
+  /* mobile overrides only */
+  @media (max-width: 820px) {
+    & a, button {
+      width: 2.5em;
+      height: 2.5em;
+      padding: 0.5em;
     }
 
-    & a, button { 
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: ${ props => props.padding ? props.padding : '1.2em'};
-        width: ${ props => props.size ? props.size : '3.9em'};
-        height: ${ props => props.size ? 'auto' : '3.9em'};
-        border: none;
-        border-radius: ${ props => props.borderRadius ? props.borderRadius : '1.4em'};
-        background: ${ props => props.active ? 'var(--blue-active-color)' : 'var(--secondry-color-dark-palette)' };
-        box-shadow: ${ props => props.active ? 'rgba(32, 112, 198, 0.7) 0 0 10px' : null };
-        aspect-ratio: 1/1;
-        transition: .3s ease-in-out all;
-        cursor: pointer;
-
-
-        @media (max-width: 820px) {
-            padding: 0.7em;
-        }
-    }
-    
     & svg {
-        fill: ${ props => props.active ? '#fff' : '#737373'};
-        transition: .3s ease-in-out all;
+      width: 1.5em;
+      height: 1.5em;
     }
-    
-    & button:hover, a:hover {
-        background: var(--blue-active-color);
-        box-shadow: rgba(32, 112, 198, 0.7) 0 0 10px;
-        opacity: 0.8;
-    }
-
-    & a:hover svg {
-        fill: #fff;
-    }
+  }
 `;

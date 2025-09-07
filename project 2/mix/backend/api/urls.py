@@ -14,6 +14,7 @@ urlpatterns = [
     path('calendar-status/', CalendarStatusAPI.as_view(), name="calendar-status"),
     
     path('themes/', ThemesAPI.as_view(), name="themes"),
+    path('themes/<int:pk>/', ThemesAPI.as_view(), name="theme"),
     path('activetheme/<int:pk>/', ActiveThemeAPI.as_view(), name="activetheme"),
     
     path('skill/', SkillAPI.as_view(), name="skill"),
@@ -30,6 +31,7 @@ urlpatterns = [
     path('channel/<int:pk>/', ChannelAPI.as_view(), name="channel"),
     path('channel/<str:email>/', ChannelAPI.as_view(), name="channel"),
     path('message/', MessageAPI.as_view(), name="message-all"),
+    path('message/<int:pk>/', MessageAPI.as_view(), name="message-public"),
     path('message/<str:email>/', MessageAPI.as_view(), name="message-private"),
     path('message/<str:email>/<int:pk>/', MessageAPI.as_view(), name="message"),
 ]

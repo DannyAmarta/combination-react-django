@@ -10,6 +10,7 @@ import MiniSidebar from './MiniSidebar';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Switcher from '../Themes/Switcher';
+import Bar from './Bar';
 
 export default function MyDrawer({content, value, onChange}) {
     
@@ -20,13 +21,13 @@ export default function MyDrawer({content, value, onChange}) {
     return (
     <Box sx={{ display: 'flex' }}>
       <CssBaseline />
-      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1}}>
         <Toolbar>
         <IconButton onClick={handleClick}>
             <MenuIcon/>
         </IconButton>
           <Typography variant="h6" noWrap component="div" marginLeft='30px'>
-            Welcome
+            {localStorage.getItem('email')? "Welcome " + localStorage.getItem('email'): "please login first."}
           </Typography>
         <Box style={{ marginLeft: 'auto' }}>
           <Switcher
@@ -36,7 +37,7 @@ export default function MyDrawer({content, value, onChange}) {
         </Box>
         </Toolbar>
       </AppBar>
-      {open? <Sidebar/>:<MiniSidebar/>}
+      {open? <Sidebar/>:<Bar/>}
       <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
         <Toolbar />
         {content}

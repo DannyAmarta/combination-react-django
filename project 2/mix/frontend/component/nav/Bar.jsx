@@ -1,0 +1,60 @@
+import React from "react";
+import { GiExitDoor } from "react-icons/gi";
+import { AiFillHome, AiFillWechat } from "react-icons/ai";
+import styled from "styled-components";
+import { ButtonContainer } from "../chat/styled/Button";
+
+const Nav = styled.nav`
+  display: flex;
+  width: 6.75em;
+  gap: 20px;
+  align-items: center;
+  flex-direction: column;
+  padding: 6vh 5px;
+
+  & div {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* mobile bottom bar */
+  @media (max-width: 820px) {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 10px;
+    padding: 0.5em;
+
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    background: #fff;
+    border-top: 1px solid #ddd;
+    z-index: 9999;
+  }
+`;
+
+const Bar = () => (
+  <Nav>
+    <ButtonContainer>
+      <a href="#">
+        <AiFillHome />
+      </a>
+    </ButtonContainer>
+
+    <ButtonContainer>
+      <a href="#">
+        <AiFillWechat />
+      </a>
+    </ButtonContainer>
+
+    <ButtonContainer>
+      <a href="#">
+        <GiExitDoor />
+      </a>
+    </ButtonContainer>
+  </Nav>
+);
+
+export default Bar;

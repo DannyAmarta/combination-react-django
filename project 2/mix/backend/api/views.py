@@ -113,7 +113,7 @@ class CalendarsAPI(APIView):
 class ThemesAPI(APIView): 
     serializer_class = ThemesSerializer
 
-    def get(self,request, pk=None): 
+    def get(self, request, pk=None): 
         if pk:
             queryset = Themes.objects.get(pk=pk)
             serializer = self.serializer_class(queryset)
@@ -333,10 +333,15 @@ class MessageAPI(APIView):
         else:
             return Response(serializer.errors, status=400)
     
-    def get(self, request, email=None):
-        message = Message.objects.filter(email=email)
-        serializer = self.serializer_class(message, many=True)
-        return Response(serializer.data)
+    def get(self, request, email=None, pk=None):
+        if pk:
+            message = Message.objects.all()
+            serializer = self.serializer_class(message, many=True)
+            return Response(serializer.data)
+        else:
+            message = Message.objects.filter(email=email)
+            serializer = self.serializer_class(message, many=True)
+            return Response(serializer.data)
     
     def patch(self, request, email=None, pk=None):
         message = Message.objects.filter(email=email, pk=pk).first()

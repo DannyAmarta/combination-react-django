@@ -12,8 +12,8 @@ import AxiosInstance from '../AxiosInstance';
 export default function CurrentTheme({value, options, handleChange}) {
   const Submission = (event) => {
     event.preventDefault()
-    AxiosInstance.put(`activetheme/1/`,{theme:value}).then(() =>{
-      window.location.reload()
+    AxiosInstance.put(`activetheme/1/`,{theme:value}).then((res) =>{
+      console.log('put activetheme', res.data)
     })
   } 
   // console.log({theme:value})

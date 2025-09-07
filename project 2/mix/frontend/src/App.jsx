@@ -21,7 +21,6 @@ import EditThemes from '../component/Themes/editThemes';
 import CurrentTheme from '../component/Themes/currentThemes';
 import Profile from '../component/profile/Profile';
 import ChatFull from '../component/chat/ChatFull';
-import ThemeContext from './ThemeContext';
 
 
 function App() {
@@ -78,7 +77,6 @@ function App() {
         <ThemeProvider theme={create_current}>
           <MyDrawer
           content={
-            <ThemeContext.Provider value={create_current}>
             <Routes>
               <Route element={<ProtectedView/>}>
                 <Route path='forum/' element={<ChatFull/>}></Route>
@@ -99,7 +97,6 @@ function App() {
 
               </Route>
             </Routes>
-        </ThemeContext.Provider>
        }
         value={switcher}
         onChange={onHandleChange}
