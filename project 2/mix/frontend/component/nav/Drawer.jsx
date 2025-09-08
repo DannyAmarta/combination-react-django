@@ -37,7 +37,8 @@ export default function MyDrawer({content, value, onChange}) {
         </Box>
         </Toolbar>
       </AppBar>
-      {open? <Sidebar/>:<Bar/>}
+      {/* {open? <Sidebar/>:<Bar/>} */}
+      <Bar/>
       <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
         <Toolbar />
         {content}

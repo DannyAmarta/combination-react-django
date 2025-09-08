@@ -19,6 +19,15 @@ import { FaCamera, FaEdit, FaSave, FaTimes } from "react-icons/fa";
 import AxiosInstance from "../AxiosInstance";
 import MultiSelectNormal from "../form/MultiSelectNormal";
 
+const PageWrapper = styled('div')(({ theme }) => ({
+  minHeight: '100vh',
+  // background: theme.palette.primary.main,
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'flex-start',
+  padding: theme.spacing(4),
+}));
+
 const ProfileAvatar = styled(Avatar)(({ theme }) => ({
   width: 150,
   height: 150,
@@ -45,13 +54,23 @@ const AvatarOverlay = styled(Box)({
   transition: "opacity 0.3s"
 });
 
-const StyledCard = styled(Card)({
+const StyledCardMain = styled(Card)(({ theme }) => ({
   padding: "24px",
   marginBottom: "24px",
   borderRadius: "12px",
   boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-  width: "100%"
-});
+  width: "100%",
+  background: theme.palette.primary.main,
+}));
+
+const StyledCard = styled(Card)(({ theme }) => ({
+  padding: "24px",
+  marginBottom: "24px",
+  borderRadius: "12px",
+  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+  width: "100%",
+  background: 'white',
+}));
 
 const Profile = () => {
   const [skill, setSkill] = useState([])
@@ -326,8 +345,9 @@ const Profile = () => {
   },[])
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <StyledCard>
+    <PageWrapper>
+    <Container maxWidth="lg">
+      <StyledCardMain>
         <Box textAlign="center" mb={4}>
           <input
             type="file"
@@ -343,10 +363,10 @@ const Profile = () => {
               </AvatarOverlay>
             </ProfileAvatar>
           </label>
-          <Typography variant="h4" mt={2}>
+          <Typography variant="h4" mt={2} color="white">
             {userData.email}
           </Typography>
-          <Typography variant="subtitle1" color="textSecondary">
+          <Typography variant="subtitle1" color="white">
             {userData.role}
           </Typography>
         </Box>
@@ -547,8 +567,9 @@ const Profile = () => {
         </Grid>
 
      
-      </StyledCard>
+      </StyledCardMain>
     </Container>
+    </PageWrapper>
   );
 };
 

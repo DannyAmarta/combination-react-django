@@ -109,7 +109,17 @@ class CalendarsAPI(APIView):
             return Response(serializer.data, status=200)
         else:
             return Response(serializer.errors, status=400)
-
+    
+    def delete(self, request, email=None, pk=None):
+        if email:
+            calendar = Calendars.objects.filter(email=email, pk=pk).first()
+            calendar.delete()
+            return Response(status=204)
+        else:
+            calendar = Calendars.objects.filter(pk=pk).first()
+            calendar.delete()
+            return Response(status=204)
+    
 class ThemesAPI(APIView): 
     serializer_class = ThemesSerializer
 
@@ -139,7 +149,7 @@ class ThemesAPI(APIView):
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)
-        
+    
 class ActiveThemeAPI(APIView): 
     serializer_class = ActiveThemeSerializer
 
@@ -335,9 +345,15 @@ class MessageAPI(APIView):
     
     def get(self, request, email=None, pk=None):
         if pk:
-            message = Message.objects.all()
-            serializer = self.serializer_class(message, many=True)
-            return Response(serializer.data)
+            if email:
+                message = Message.objects.filter(email=email, pk=pk)
+                serializer = self.serializer_class(message, many=True)
+                return Response(serializer.data)
+            else:
+                message = Message.objects.all()
+                serializer = self.serializer_class(message, many=True)
+                return Response(serializer.data)
+                
         else:
             message = Message.objects.filter(email=email)
             serializer = self.serializer_class(message, many=True)

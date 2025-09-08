@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import Box from '@mui/material/Box'
 import AxiosInstance from '../AxiosInstance'
+import Button from '@mui/material/Button'
 
 function DateInfo() {
   const { id } = useParams()
   const [event, setEvent] = useState({})
-
+  const navigate = useNavigate()
   useEffect(() => {
     const email = localStorage.getItem('email')
     email?
@@ -22,8 +23,24 @@ function DateInfo() {
     })
   }, [id])
 
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const email = localStorage.getItem('email')
+    email?
+    AxiosInstance.delete(`calendar/private/${email}/${id}/`).then(res =>{
+      console.log('delete private', res.data)
+      navigate('/schedule')
+    })
+    :
+    AxiosInstance.delete(`calendar/${id}/`).then(res =>{
+      console.log('delete', res.data)
+      navigate('/schedule')
+    })
+
+  }
   return (
     <Box>
+      <form onSubmit={handleSubmit}>
       <Box className="myTitleInfo">{event.title}</Box>
 
       <Box className="myDetailInfo" mb={1}>
@@ -35,6 +52,8 @@ function DateInfo() {
       </Box>
 
       <Box className="myDescriptionInfo">{event.description}</Box>
+      <Button type="submit" variant="contained">DELETE</Button>
+      </form>
     </Box>
   )
 }

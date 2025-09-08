@@ -1,6 +1,8 @@
 import React from "react";
 import { GiExitDoor } from "react-icons/gi";
-import { AiFillHome, AiFillWechat } from "react-icons/ai";
+import { AiFillHome, AiFillWechat, AiFillSchedule, AiFillSetting} from "react-icons/ai";
+import { RiPaintFill } from "react-icons/ri";
+
 import styled from "styled-components";
 import { ButtonContainer } from "../chat/styled/Button";
 
@@ -38,14 +40,32 @@ const Nav = styled.nav`
 const Bar = () => (
   <Nav>
     <ButtonContainer>
-      <a href="#">
+      <a href="/settings/">
+        <AiFillSetting />
+      </a>
+    </ButtonContainer>
+
+    <ButtonContainer>
+      <a href="/home/">
         <AiFillHome />
       </a>
     </ButtonContainer>
 
     <ButtonContainer>
-      <a href="#">
+      <a href="/forum/">
         <AiFillWechat />
+      </a>
+    </ButtonContainer>
+    
+    <ButtonContainer>
+      <a href="/schedule/">
+        <AiFillSchedule />
+      </a>
+    </ButtonContainer>
+    
+    <ButtonContainer>
+      <a href="/customization/">
+        <RiPaintFill />
       </a>
     </ButtonContainer>
 

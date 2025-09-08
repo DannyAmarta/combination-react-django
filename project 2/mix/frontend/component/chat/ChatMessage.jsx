@@ -65,14 +65,15 @@ export const MessageLeft = (props) => {
   const photoURL = props.photoURL ? props.photoURL : "dummy.js";
   const displayName = props.displayName ? props.displayName : "名無しさん";
   const classes = useStyles();
-  return (
+
+    return (
     <>
       <div className={classes.messageRow}>
         <Avatar
           alt={displayName}
           className={classes.orange}
           src={photoURL}
-        ></Avatar>
+          ></Avatar>
         <div>
           <div className={classes.displayName}>{displayName}</div>
           <div className={classes.messageBlue}>
@@ -92,8 +93,16 @@ export const MessageRight = (props) => {
   const classes = useStyles();
   const message = props.message ? props.message : "no message";
   const timestamp = props.timestamp ? props.timestamp : "";
+  const key = props.myid? props.myid: 0
+  const setModal = props.setModal ? props.setModal : () => {};
+  const handleChange = (event) => {
+    event.preventDefault()
+    console.log('key', key)
+    localStorage.setItem('key', key)
+    setModal(true)
+  }
   return (
-    <div className={classes.messageRowRight}>
+    <div className={classes.messageRowRight} onClick={handleChange}>
       <div className={classes.messageOrange}>
         <p className={classes.messageContent}>{message}</p>
         <div className={classes.messageTimeStampRight}>{timestamp.slice(0, 16)}</div>
