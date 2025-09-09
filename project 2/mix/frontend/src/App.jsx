@@ -15,8 +15,6 @@ import lightThemes from '../component/Themes/lightThemes';
 import customThemes from '../component/Themes/customThemes';
 import darkThemes from '../component/Themes/darkThemes';
 import AxiosInstance from '../component/AxiosInstance';
-import NewThemes from '../component/Themes/newThemes';
-import CustomizePage from '../component/Themes/CustomizePage';
 import EditThemes from '../component/Themes/editThemes';
 import CurrentTheme from '../component/Themes/currentThemes';
 import Profile from '../component/profile/Profile';
@@ -84,15 +82,7 @@ function App() {
                 <Route path='schedule/' element={<Calendar/>}></Route>
                 <Route path='schedule/:id/' element={<DateInfo/>}></Route>
                 <Route path="edit/:id/" element={<EditThemes/>}></Route>
-                <Route path='customization/'
-                element={
-                  <>
-                  <CustomizePage themes={option}/>
-                  <CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>
-                  <NewThemes/>
-                </>}
-                >
-                </Route>
+                <Route path='customization/'element={<CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>}></Route>
                 <Route path='settings/' element={<Profile/>}></Route>
 
               </Route>

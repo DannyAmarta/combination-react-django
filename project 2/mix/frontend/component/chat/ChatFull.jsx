@@ -348,6 +348,11 @@ const ChatFull = () => {
       {isMobile && mobileView === 'chat' && (
         <CenterContainer>
           <Chat>
+            <ChatModal
+              id={localStorage.getItem('key')}
+              modal={modal}
+              setModal={setModal}
+            />
             <button style={{ marginBottom: '0.5rem' }} onClick={() => setMobileView('list')}>
               ← Back
             </button>
@@ -362,6 +367,8 @@ const ChatFull = () => {
                         timestamp={msg.timestamp}
                         photoURL={msg.channels?.photourl}
                         displayName={msg.email}
+                        setModal={setModal}
+                        myid={msg.id}
                       />
                     ) : (
                       <MessageLeft
@@ -370,6 +377,8 @@ const ChatFull = () => {
                         timestamp={msg.timestamp}
                         photoURL={msg.channels?.photourl}
                         displayName={msg.email}
+                        setModal={setModal}
+                        myid={msg.id}
                       />
                     )
                   ) : null}
