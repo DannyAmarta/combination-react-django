@@ -16,6 +16,7 @@ from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Exp
 User = get_user_model()
 # Create your views here.
 class RegisterAPI(APIView):
+    permission_classes = [permissions.AllowAny]
     def post(self, request):
         data = request.data
         serializer = RegisterSerializer(data=data)
@@ -30,12 +31,13 @@ class RegisterAPI(APIView):
             queryset = MyUser.objects.get(pk=pk)
             serializer = RegisterSerializer(queryset)
             return Response(serializer.data, status=200)
-        # else:
-        #     queryset = MyUser.objects.all()
-        #     serializer = RegisterSerializer(queryset, many=True)
-        #     return Response(serializer.data, status=200)
+        else:
+            queryset = MyUser.objects.all()
+            serializer = RegisterSerializer(queryset, many=True)
+            return Response(serializer.data, status=200)
         
 class LoginAPI(APIView):
+    permission_classes = [permissions.AllowAny]
     def post(self, request):
         data = request.data
         serializer = LoginSerializer(data=data)

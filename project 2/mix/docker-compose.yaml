@@ -1,0 +1,68 @@
+services:
+  backend:
+    build: 
+      context: ./backend
+    volumes:
+      - ./backend:/django
+      - static_volume:/django/static
+    expose:
+      - "8000"
+    image: app:django
+    container_name: django_container
+    command: ["/wait-for-it.sh", "db:5432", "--", "python", "manage.py", "runserver", "0.0.0.0:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - DB_NAME=mydatabase
+      - DB_USER=postgres
+      - DB_PASSWORD=1234
+      - DB_HOST=db
+      - DB_PORT=5432
+    networks:
+      - app-network
+
+  db:
+    image: postgres:17
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: mydatabase
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    expose:
+      - "5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+
+  # Remove the separate frontend service - nginx will serve the React files
+  nginx:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nginx_container
+    ports:
+      - "80:80"
+    volumes:
+      - static_volume:/django/static
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  static_volume:
+
+networks:
+  app-network:
+    driver: bridge

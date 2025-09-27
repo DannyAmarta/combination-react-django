@@ -94,7 +94,7 @@ class Education(models.Model):
     
 class Avatar(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
-    avatar = models.CharField(max_length=20000000000)
+    avatar = models.CharField(max_length=225)
     # avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
 
 class Calendars(models.Model):
@@ -109,7 +109,7 @@ class Calendars(models.Model):
 
 class Channel(models.Model):
     email = models.EmailField(max_length=255, default="example@example.com")
-    photourl = models.CharField(max_length=20000000000)
+    photourl = models.CharField(max_length=225)
     def __str__(self):
         return self.email
     
