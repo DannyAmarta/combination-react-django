@@ -19,6 +19,8 @@ import EditThemes from '../component/Themes/editThemes';
 import CurrentTheme from '../component/Themes/currentThemes';
 import Profile from '../component/profile/Profile';
 import ChatFull from '../component/chat/ChatFull';
+import ResetRequest from '../component/auth/ResetRequest';
+import PasswordReset from '../component/auth/PasswordReset';
 
 
 function App() {
@@ -65,11 +67,14 @@ function App() {
     {
     myLocation.pathname === '/' 
     || myLocation.pathname === '/register/' 
-    // || myLocation.pathname === '/forum/' 
+    || myLocation.pathname === '/reset-request/' 
+    || myLocation.pathname.includes('/password-reset/') 
     ? 
       <Routes>
         <Route path='/' element={<LoginPage/>}></Route>
-        <Route path='register/' element={<RegisterPage/>}></Route>
+        <Route path='/register/' element={<RegisterPage/>}></Route>
+        <Route path="/reset-request/" element={<ResetRequest/>}></Route>
+        <Route path="/password-reset/:id" element={<PasswordReset/>}></Route>
       </Routes>
       :
         <ThemeProvider theme={create_current}>
@@ -77,13 +82,13 @@ function App() {
           content={
             <Routes>
               <Route element={<ProtectedView/>}>
-                <Route path='forum/' element={<ChatFull/>}></Route>
-                <Route path='home/' element={<Test/>}></Route>
-                <Route path='schedule/' element={<Calendar/>}></Route>
-                <Route path='schedule/:id/' element={<DateInfo/>}></Route>
-                <Route path="edit/:id/" element={<EditThemes/>}></Route>
-                <Route path='customization/'element={<CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>}></Route>
-                <Route path='settings/' element={<Profile/>}></Route>
+                <Route path='/forum/' element={<ChatFull/>}></Route>
+                <Route path='/home/' element={<Test/>}></Route>
+                <Route path='/schedule/' element={<Calendar/>}></Route>
+                <Route path='/schedule/:id/' element={<DateInfo/>}></Route>
+                <Route path="/edit/:id/" element={<EditThemes/>}></Route>
+                <Route path='/customization/'element={<CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>}></Route>
+                <Route path='/settings/' element={<Profile/>}></Route>
 
               </Route>
             </Routes>

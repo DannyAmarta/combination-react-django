@@ -14,12 +14,14 @@ services:
       db:
         condition: service_healthy
     environment:
-      - DEBUG=1
-      - DB_NAME=mydatabase
-      - DB_USER=postgres
-      - DB_PASSWORD=1234
-      - DB_HOST=db
-      - DB_PORT=5432
+      EMAIL_USER: "costansinxokk@gmail.com"  # with quotes
+      EMAIL_PASSWORD: "ghce jfzi lubf asrb"  # with quotes
+      DEBUG: "1"
+      DB_NAME: mydatabase
+      DB_USER: postgres
+      DB_PASSWORD: "1234"
+      DB_HOST: db
+      DB_PORT: "5432"
     networks:
       - app-network
 
@@ -30,8 +32,8 @@ services:
       POSTGRES_DB: mydatabase
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 1234
-    expose:
-      - "5432"
+    ports:
+      - "5433:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:

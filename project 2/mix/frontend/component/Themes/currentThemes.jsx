@@ -60,12 +60,38 @@ const Section = styled('div')(({ theme }) => ({
 }));
 
 export default function CurrentTheme({ value, options, handleChange }) {
+    const [show, setShow] = useState(false)
+    const [backendError, setBackendError] = useState('')
+    const [benar, setBenar] = useState(false)
   const Submission = (event) => {
+    setShow(true)
     event.preventDefault();
-    AxiosInstance.put(`activetheme/1/`, { theme: value }).then((res) => {
+    AxiosInstance.put(`activetheme/1/`, { theme: value })
+    .then((res) => {
       console.log('put activetheme', res.data);
-      window.location.reload();
-    });
+      setTimeout(()=>{
+        window.location.reload()
+      },5000)
+    })
+    .catch (err =>{
+      if (err.response && err.response.data) {
+        // backend returned 400 with JSON
+        console.log(err.response.data);
+
+        // example: err.response.data = { password: ["The password is too similar to the email."] }
+        const backendMsg = err.response.data.password
+        ? err.response.data.password.join(" ")
+        : "Something went wrong";
+        
+        // show error message in your component
+        setBackendError(backendMsg);
+        setBenar(false)
+        console.log('backendError', backendMsg)
+        setTimeout(()=>{
+          setShow(false)
+        },5000)
+      }
+    })
   };
 
   const [name, setName] = useState('');
@@ -101,6 +127,13 @@ export default function CurrentTheme({ value, options, handleChange }) {
 
   return (
     <OuterWrapper>
+      {show? 
+        benar?
+          <Message label="Successfully submitted, CHECK YOUR EMAIL!" background="GREEN"/>
+          :
+          <Message label={backendError} background="RED"/>
+        :
+      null}
       <PaperContainer elevation={3}>
         <HeaderBar>Theme Manager</HeaderBar>
 

@@ -31,6 +31,10 @@ export default function MyModal({modal, setModal, clicked}) {
   const handleClose = ()=>{
     setModal(false)
   }
+  const [show, setShow] = useState(false)
+  const [backendError, setBackendError] = useState('')
+  const [benar, setBenar] = useState(false)
+
   const [start, setStart] = useState(null);
   const [end, setEnd] = useState(null);
   const navigate = useNavigate()
@@ -47,7 +51,8 @@ export default function MyModal({modal, setModal, clicked}) {
       console.log('values', values)
       console.log('formatted_start', formatted_start)
       console.log('formatted_end', formatted_end)
-      
+
+      setShow(true)
       const email = localStorage.getItem('email')
       email?
       
@@ -61,7 +66,28 @@ export default function MyModal({modal, setModal, clicked}) {
       })
       .then((res)=>{
         console.log('submitted private date', res.data)
-        window.location.reload()
+        setTimeout(()=>{
+          window.location.reload()
+        },5000)
+      })
+      .catch (err =>{
+        if (err.response && err.response.data) {
+          // backend returned 400 with JSON
+          console.log(err.response.data);
+          
+          // example: err.response.data = { password: ["The password is too similar to the email."] }
+          const backendMsg = err.response.data.password
+          ? err.response.data.password.join(" ")
+          : "Something went wrong";
+          
+          // show error message in your component
+          setBackendError(backendMsg);
+          setBenar(false)
+          console.log('backendError', backendMsg)
+          setTimeout(()=>{
+           setShow(false)
+          },5000)
+        }
       })
       :
       AxiosInstance.post('calendar/', {
@@ -73,16 +99,43 @@ export default function MyModal({modal, setModal, clicked}) {
       })
       .then((res)=>{
         console.log('submitted public date', res.data)
-        window.location.reload()
+        setTimeout(()=>{
+          window.location.reload()
+        },5000)
       })
+      .catch (err =>{
+        if (err.response && err.response.data) {
+          // backend returned 400 with JSON
+          console.log(err.response.data);
 
+          // example: err.response.data = { password: ["The password is too similar to the email."] }
+          const backendMsg = err.response.data.password
+          ? err.response.data.password.join(" ")
+          : "Something went wrong";
+          
+          // show error message in your component
+          setBackendError(backendMsg);
+          setBenar(false)
+          console.log('backendError', backendMsg)
+          setTimeout(()=>{
+            setShow(false)
+          },5000)
+        }
+      })
     }
   });
 
 
   return (
-  
+    
     <div>
+      {show? 
+        benar?
+          <Message label="Successfully submitted, CHECK YOUR EMAIL!" background="GREEN"/>
+          :
+          <Message label={backendError} background="RED"/>
+        :
+      null}
       <Modal
         open={modal}
         onClose={handleClose}

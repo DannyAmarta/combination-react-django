@@ -5,12 +5,20 @@ function Message({label, background}) {
     
     <Box 
         sx={{
-            width:'80%',
-            backgroundColor:{background},
-            height:'30px',
-            position:'absolute',
-            top:'10px',
-            display:'flex'
+          width: '100%',
+          backgroundColor: background,
+          minHeight: '40px',        // allow enough height for text
+          padding: '10px',          // prevent clipping
+          display: 'flex',
+          alignItems: 'center',     // vertically center text
+          justifyContent: 'center', // horizontally center text
+          color: 'white',
+          fontWeight: 'bold',
+          fontSize: '14px',
+          position: 'fixed',        // stay on top of page
+          top: '10px',
+          left: 0,
+          zIndex: 9999,             // make sure it’s above other elements
         }}
         >
             {label}

@@ -1,6 +1,13 @@
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, AbstractUser
 from django.contrib.auth.hashers import make_password
+from django.core.mail import EmailMultiAlternatives
+from django.dispatch import receiver
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.html import strip_tags
+from django_rest_passwordreset.signals import reset_password_token_created
+from django.conf import settings
 
 class MyUserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -120,6 +127,32 @@ class Message(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
     to = models.EmailField(max_length=255, default="example@example.com")
 
+@receiver(reset_password_token_created)
+def password_reset_token_created(reset_password_token, *args, **kwargs):
+    token = reset_password_token.key
+    raw = 'http://localhost/'
+    fullLink = str(raw)+str("password-reset/")+str(token)
     
+    context = {
+        'full_link' : fullLink,
+        'email_adress' : reset_password_token.user.email
+    }
+
+    # render email text
+    email_html_message = render_to_string('email.html', context=context)
+    text_message = strip_tags(email_html_message)
+
+    msg = EmailMultiAlternatives(
+        # title:
+        "Password Reset for {title}".format(title="Some website title"),
+        # message:
+        text_message,
+        # from:
+        settings.DEFAULT_FROM_EMAIL,
+        # to:
+        [reset_password_token.user.email]
+    )
+    msg.attach_alternative(email_html_message, "text/html")
+    msg.send()
 
     

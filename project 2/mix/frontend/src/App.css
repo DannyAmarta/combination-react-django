@@ -28,6 +28,13 @@ head,body{
     padding: 20px;
     min-width: 300px;
 }
+.myResetForm{
+    width: 25%;
+    height: 60%;
+    background-color: white;
+    padding: 20px;
+    min-width: 300px;
+}
 .myQuestion{
     height: 10%;
     display: flex;

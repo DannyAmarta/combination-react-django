@@ -5,11 +5,12 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .authentication import JWTAuthentication
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, authenticate
 import datetime
 import jwt
 from django.conf import settings
 from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill, MyUser, Channel, Message
+
 # from rest_framework.permissions import IsAuthenticated
 
 
@@ -35,7 +36,7 @@ class RegisterAPI(APIView):
             queryset = MyUser.objects.all()
             serializer = RegisterSerializer(queryset, many=True)
             return Response(serializer.data, status=200)
-        
+
 class LoginAPI(APIView):
     permission_classes = [permissions.AllowAny]
     def post(self, request):
@@ -50,14 +51,18 @@ class LoginAPI(APIView):
             if not password:
                 return Response({"error": "Password is required"}, status=400)
             
-            payload = {
-                "email": email,
-                "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30),  # expires in 30 min
-                "iat": datetime.datetime.now(datetime.timezone.utc),  # issued at
-            }
-            token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
-            
-            return Response({"Bearer": token, "email": email}, status=200)
+            user = authenticate(email=email, password=password)
+            if user:
+                payload = {
+                    "email": email,
+                    "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30),  # expires in 30 min
+                    "iat": datetime.datetime.now(datetime.timezone.utc),  # issued at
+                }
+                token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+                
+                return Response({"Bearer": token, "email": email}, status=200)
+            else:
+                return Response({"error":"Invalid credentials"}, status=401)
         else:
             return Response(serializer.errors, status=400)
         
@@ -65,7 +70,6 @@ class LoginAPI(APIView):
 class VerifyTokenView(APIView):
     authentication_classes = [JWTAuthentication]
     # permission_classes = [permissions.IsAuthenticated]
-    
     def get(self, request):
         return Response({
             "message": f"you are authenticated!"

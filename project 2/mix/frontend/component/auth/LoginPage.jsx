@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
 import React from 'react'
 import PassField from '../form/PassField'
 import Button from '@mui/material/Button'
@@ -11,10 +10,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
  import * as Yup from 'yup';
 
- import MuiCard from '@mui/material/Card';
- import { styled } from '@mui/material/styles';
- import Stack from '@mui/material/Stack';
- import CssBaseline from '@mui/material/CssBaseline';
+
 function LoginPage() {
   const navigate = useNavigate()
   const [msg, setMsg] = useState(false)
@@ -56,6 +52,10 @@ function LoginPage() {
             },5000)
         }
       )
+      .catch((err) => {
+        console.error('Login error', err.response || err);
+        setRealMsg(false);
+      });
       
       // })
 
@@ -114,8 +114,12 @@ function LoginPage() {
               <Box className="myQuestion" marginTop='30px' marginBottom='20px'>
                 <Button variant="contained" fullWidth type='submit'>Login</Button>
               </Box>
-                <a href="register/">Register account here.</a>
-             
+                <Box>
+                  <a href="register/">Register account here.</a>
+                </Box>
+                <Box>
+                  <a href="reset-request/">Forgot password?</a>
+                </Box>
             </Box>
             
         </Box>

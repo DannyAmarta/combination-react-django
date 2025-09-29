@@ -33,30 +33,30 @@ const PaperContainer = styled('div')(({ theme }) => ({
 // === Custom FullCalendar styling: rounded day "cards" with gaps ===
 const CalendarWrapper = styled('div')(({ theme }) => ({
   padding: '1rem',
-  // '*': {
-  //   outline: '1px solid rgba(255, 0, 0, 0.2)',
-  // },
 
   '& .fc-theme-standard .fc-scrollgrid, & .fc-theme-standard td, & .fc-theme-standard th': {
     border: 0,
   },
+
   '& .fc': {
     background: '#fff',
     borderRadius: '16px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
     padding: '1rem',
     maxWidth: '100%',
-     width: '100%',
+    width: '100%',
     overflowX: 'hidden',
   },
+
   '& .fc .fc-scroller, & .fc .fc-scroller-harness, & .fc .fc-scroller-liquid-absolute': {
-    overflowX: 'hidden !important',  // ✅ force no horizontal scroll
+    overflowX: 'hidden !important',
   },
 
   '& .fc .fc-scrollgrid': {
     width: '100% !important',
-    tableLayout: 'fixed',
+    tableLayout: 'fixed', // ✅ columns always fit container
     borderCollapse: 'collapse',
+    borderSpacing: 0, // ✅ remove hidden extra width
   },
 
   '& .fc .fc-scrollgrid-sync-table': {
@@ -65,24 +65,15 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   },
 
   '& .fc .fc-scrollgrid td, & .fc .fc-scrollgrid th': {
-    minWidth: 0,
+    minWidth: 0, // ✅ prevent cell forcing overflow
     padding: 0,
-  },
-    '& .fc .fc-scrollgrid': {
-    width: '100%',
-    tableLayout: 'fixed',    // ✅ columns always fit container
-    borderCollapse: 'collapse',
-    borderSpacing: 0,        // ✅ remove hidden extra width
   },
 
-  '& .fc .fc-scrollgrid td, & .fc .fc-scrollgrid th': {
-    minWidth: 0,             // ✅ prevent cell forcing overflow
-    padding: 0,
-  },
   '& .fc-daygrid-day': {
     padding: '8px',
     background: 'transparent',
   },
+
   '& .fc-daygrid-day-frame': {
     background: '#ffffff',
     borderRadius: '12px',
@@ -90,6 +81,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     padding: '8px',
     overflow: 'visible',
   },
+
   '& .fc-daygrid-day-number': {
     display: 'inline-flex',
     alignItems: 'center',
@@ -101,18 +93,22 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     fontWeight: 600,
     opacity: 0.8,
   },
+
   '& .fc-day-today .fc-daygrid-day-frame': {
     background: '#f0f7ff',
   },
+
   '& .fc-daygrid-event': {
     marginTop: '4px',
   },
+
   '& .fc-event': {
     borderRadius: '6px',
     padding: '2px 6px',
     fontSize: '0.75rem',
     fontWeight: 500,
   },
+
   '& .fc-toolbar': {
     marginBottom: '1rem',
     display: 'flex',
@@ -124,12 +120,14 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     borderRadius: '12px',
     boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
   },
+
   '& .fc-toolbar-title': {
     fontSize: '1.25rem',
     fontWeight: 600,
     color: 'white',
     letterSpacing: '-0.5px',
   },
+
   '& .fc-button': {
     background: '#f3f4f6',
     color: '#374151',
@@ -140,24 +138,29 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     padding: '6px 12px',
     transition: 'all 0.2s ease',
   },
+
   '& .fc-button:hover': {
     background: '#e5e7eb',
     color: '#111827',
   },
+
   '& .fc-button.fc-button-active': {
     background: '#2563eb',
     color: '#fff',
     fontWeight: 600,
     boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
   },
+
   '& .fc-button:focus': {
     boxShadow: '0 0 0 2px rgba(37,99,235,0.3)',
     outline: 'none',
   },
+
   '& .fc-day-other .fc-daygrid-day-frame': {
     backgroundColor: theme.palette.primary.main,
     opacity: 0.6,
   },
+
   '& .fc-day-other .fc-daygrid-day-number': {
     color: 'white',
     fontWeight: 500,
@@ -177,7 +180,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     },
     '& .fc-event': { fontSize: '0.65rem', padding: '1px 2px' },
   },
-}))
+}));
 
 export default function Calendar() {
   const navigate = useNavigate()
