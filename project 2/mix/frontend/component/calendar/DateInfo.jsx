@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useLocation } from 'react-router-dom';
 import Box from '@mui/material/Box'
 import AxiosInstance from '../AxiosInstance'
 import Button from '@mui/material/Button'
@@ -7,35 +8,41 @@ import Button from '@mui/material/Button'
 function DateInfo() {
   const { id } = useParams()
   const [event, setEvent] = useState({})
+
   const navigate = useNavigate()
+
+  const location = useLocation();
+  const source = location.state?.source;
+
   useEffect(() => {
-    const email = localStorage.getItem('email')
-    email?
-    AxiosInstance.get(`calendar/private/${email}/${id}/`).then(res => {
-      setEvent(res.data)
-      console.log('each private data', res.data)
-    })
-    
-    :
-    AxiosInstance.get(`calendar/${id}/`).then(res => {
-      setEvent(res.data)
-      console.log('each public data', res.data)
-    })
-  }, [id])
+    const email = localStorage.getItem('email');
+    if (source === 'private' && email) {
+      AxiosInstance.get(`calendar/private/${email}/${id}/`).then(res => {
+        setEvent(res.data);
+      });
+    } 
+    else {
+      AxiosInstance.get(`calendar/${id}/`).then(res => {
+        setEvent(res.data);
+      });
+    }
+  },[id, source])
 
   const handleSubmit = (event) => {
     event.preventDefault()
     const email = localStorage.getItem('email')
-    email?
-    AxiosInstance.delete(`calendar/private/${email}/${id}/`).then(res =>{
-      console.log('delete private', res.data)
-      navigate('/schedule')
-    })
-    :
-    AxiosInstance.delete(`calendar/${id}/`).then(res =>{
-      console.log('delete', res.data)
-      navigate('/schedule')
-    })
+    if (source === 'private' && email) {
+      AxiosInstance.delete(`calendar/private/${email}/${id}/`).then(res =>{
+        console.log('delete private', res.data)
+        navigate('/schedule')
+      })
+    }
+    else{
+      AxiosInstance.delete(`calendar/${id}/`).then(res =>{
+        console.log('delete', res.data)
+        navigate('/schedule')
+      })
+    }
 
   }
   return (
@@ -49,6 +56,10 @@ function DateInfo() {
 
       <Box className="myDetailInfo" mb={3}>
         Status: {event.status}
+      </Box>
+      
+      <Box className="myDetailInfo" mb={3}>
+        Shared by: {event.email}
       </Box>
 
       <Box className="myDescriptionInfo">{event.description}</Box>

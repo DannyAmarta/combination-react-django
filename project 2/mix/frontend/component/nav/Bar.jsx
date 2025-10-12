@@ -5,6 +5,7 @@ import { RiPaintFill } from "react-icons/ri";
 
 import styled from "styled-components";
 import { ButtonContainer } from "../chat/styled/Button";
+import { useNavigate } from "react-router";
 
 const Nav = styled.nav`
   display: flex;
@@ -37,44 +38,55 @@ const Nav = styled.nav`
   }
 `;
 
-const Bar = () => (
-  <Nav>
-    <ButtonContainer>
-      <a href="/settings/">
-        <AiFillSetting />
-      </a>
-    </ButtonContainer>
+export default function Bar() {
+  const navigate = useNavigate()
+  const handleOut = () =>{
+    localStorage.removeItem('email')
+    localStorage.removeItem('Bearer')
+    navigate('/')
+  }
+  return(
+    <Nav>
+      <ButtonContainer>
+        <a href="/settings/">
+          <AiFillSetting />
+        </a>
+      </ButtonContainer>
 
-    <ButtonContainer>
-      <a href="/home/">
-        <AiFillHome />
-      </a>
-    </ButtonContainer>
+      <ButtonContainer>
+        <a href="/home/">
+          <AiFillHome />
+        </a>
+      </ButtonContainer>
 
-    <ButtonContainer>
-      <a href="/forum/">
-        <AiFillWechat />
-      </a>
-    </ButtonContainer>
-    
-    <ButtonContainer>
-      <a href="/schedule/">
-        <AiFillSchedule />
-      </a>
-    </ButtonContainer>
-    
-    <ButtonContainer>
-      <a href="/customization/">
-        <RiPaintFill />
-      </a>
-    </ButtonContainer>
+      <ButtonContainer>
+        <a href="/forum/">
+          <AiFillWechat />
+        </a>
+      </ButtonContainer>
+      
+      <ButtonContainer>
+        <a href="/schedule/">
+          <AiFillSchedule />
+        </a>
+      </ButtonContainer>
+      
+      <ButtonContainer>
+        <a href="/customization/">
+          <RiPaintFill />
+        </a>
+      </ButtonContainer>
 
-    <ButtonContainer>
-      <a href="#">
-        <GiExitDoor />
-      </a>
-    </ButtonContainer>
-  </Nav>
-);
+      {/* <ButtonContainer>
+        <a href="/">
+          <GiExitDoor />
+        </a>
+      </ButtonContainer> */}
+      <ButtonContainer onClick={handleOut}>
+        < GiExitDoor />
+      </ButtonContainer>
+    </Nav>
+  );
+}
 
-export default Bar;
+

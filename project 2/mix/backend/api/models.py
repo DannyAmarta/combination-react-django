@@ -49,6 +49,16 @@ class CalendarStatus(models.Model):
     def __str__(self):
         return self.status
 
+class Calendars(models.Model):
+    email = models.EmailField(max_length=255, default="example@example.com")
+    title = models.CharField(max_length=100)
+    start = models.DateField()
+    end = models.DateField()
+    status = models.CharField(max_length=100, default="")
+    description = models.CharField(max_length=1000, default="", null=True, blank=True)
+    def __str__(self):
+        return self.title
+
 class Themes(models.Model): 
     name = models.CharField(max_length=200)
     mode = models.CharField(max_length=200)
@@ -104,28 +114,30 @@ class Avatar(models.Model):
     avatar = models.CharField(max_length=225)
     # avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
 
-class Calendars(models.Model):
-    email = models.EmailField(max_length=255, default="example@example.com")
-    title = models.CharField(max_length=100)
-    start = models.DateField()
-    end = models.DateField()
-    status = models.CharField(max_length=100, default="")
-    description = models.CharField(max_length=1000, default="")
-    def __str__(self):
-        return self.title
 
 class Channel(models.Model):
-    email = models.EmailField(max_length=255, default="example@example.com")
+    name = models.CharField(max_length=255, blank=True)  # optional for group chats
+    is_group = models.BooleanField(default=False)
+    participants = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='channels')
     photourl = models.CharField(max_length=225)
+    created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
-        return self.email
+        if self.is_group:
+            return self.name or f"Group {self.id}"
+        # For private chats, show participants emails sorted for consistency
+        emails = sorted([user.email for user in self.participants.all()])
+        return "Private: " + " & ".join(emails)
     
 class Message(models.Model):
-    email = models.EmailField(max_length=255, default="example@example.com")
     channel =  models.ForeignKey(Channel, on_delete=models.CASCADE)
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_messages')
     message = models.CharField(max_length=1000)
     timestamp = models.DateTimeField(auto_now_add=True)
-    to = models.EmailField(max_length=255, default="example@example.com")
+    # 'to' is optional for group messages
+    to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='received_messages')
+    def __str__(self):
+        to_email = self.to.email if self.to else "All"
+        return f"{self.sender.email} -> {to_email}: {self.message[:20]}"
 
 @receiver(reset_password_token_created)
 def password_reset_token_created(reset_password_token, *args, **kwargs):

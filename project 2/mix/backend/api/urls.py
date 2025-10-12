@@ -29,9 +29,9 @@ urlpatterns = [
     
     path('channel/', ChannelAPI.as_view(), name="channel"),
     path('channel/<int:pk>/', ChannelAPI.as_view(), name="channel"),
-    path('channel/<str:email>/', ChannelAPI.as_view(), name="channel"),
     path('message/', MessageAPI.as_view(), name="message-all"),
-    path('message/<int:pk>/', MessageAPI.as_view(), name="message-public"),
-    path('message/<str:email>/', MessageAPI.as_view(), name="message-private"),
-    path('message/<str:email>/<int:pk>/', MessageAPI.as_view(), name="message"),
+    path('message/channel/<int:channel>/', MessageAPI.as_view(), name="message-public"),
+    path('message/<str:sender>/', MessageAPI.as_view(), name="message-private"),
+    path('message/<str:sender>/<int:pk>/', MessageAPI.as_view(), name="message"),
+
 ]

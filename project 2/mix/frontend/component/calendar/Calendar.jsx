@@ -77,11 +77,13 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   '& .fc-daygrid-day-frame': {
     background: '#ffffff',
     borderRadius: '12px',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+    boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
     padding: '8px',
     overflow: 'visible',
   },
-
+  '& .fc-daygrid-day-frame:hover': {
+    boxShadow: '0 2px 6px rgba(0,0,0,0.25)', // a bit stronger on hover
+  },
   '& .fc-daygrid-day-number': {
     display: 'inline-flex',
     alignItems: 'center',
@@ -186,29 +188,69 @@ export default function Calendar() {
   const navigate = useNavigate()
 
   const [modal, setModal] = useState(false)
+
   const [calendar, setCalendar] = useState([])
+  const [privateCalendar, setPrivateCalendar] = useState([])
+  const [publicCalendar, setPublicCalendar] = useState([])
+
   const [date, setDate] = useState('')
 
   const [option, setOption] = useState([]) 
-  const [selected, setSelected] = useState([]) 
+  const [privateOption, setPrivateOption] = useState([]) 
+  const [publicOption, setPublicOption] = useState([])
 
-  useEffect(()=>{
-    const email = localStorage.getItem('email')
-    email?
-    AxiosInstance.get(`calendar/private/${email}/`).then((res)=>{
-      console.log('fetch private calendardata', res.data)
-      setCalendar(res.data)
-      setOption([...new Set(res.data.map((event)=>event.status))])
-      setSelected([...new Set(res.data.map((event)=>event.status))])
-    })
-    :
-    AxiosInstance.get('calendar/').then((res)=>{
-      console.log('fetch public calendardata', res.data)
-      setCalendar(res.data)
-      setOption([...new Set(res.data.map((event)=>event.status))])
-      setSelected([...new Set(res.data.map((event)=>event.status))])
-    })
-  },[])
+  const [selected, setSelected] = useState([]) 
+  const [privateSelected, setPrivateSelected] = useState([]) 
+  const [publicSelected, setPublicSelected] = useState([]) 
+
+  // useEffect(()=>{
+  //   AxiosInstance.get(`calendar/private/${email}/`)
+  //   .then((res)=>{
+  //     console.log('fetch private calendardata', res.data)
+  //     setPrivateCalendar(res.data)
+  //     setPrivateOption([...new Set(res.data.map((event)=>event.status))])
+  //     setPrivateSelected([...new Set(res.data.map((event)=>event.status))])
+  //     AxiosInstance.get('calendar/').then((res)=>{
+  //       console.log('fetch public calendardata', res.data)
+  //       setPublicCalendar(res.data)
+  //       setPublicOption([...new Set(res.data.map((event)=>event.status))])
+  //       setPublicSelected([...new Set(res.data.map((event)=>event.status))])
+  //     })
+  //   })
+  // },[])
+  // useEffect(()=>{
+  //   const newCalendar = [...privateCalendar, ...publicCalendar]
+  //   const newOption = [...privateOption, ...publicOption]
+  //   const newSelected = [...privateSelected, ...publicSelected]
+  //   setCalendar(newCalendar)
+  //   setOption(newOption)
+  //   setSelected(newSelected)
+  // },[privateOption, publicOption, privateCalendar, publicCalendar, privateSelected, publicSelected])
+  useEffect(() => {
+    const email = localStorage.getItem('email');
+
+    Promise.all([
+      AxiosInstance.get(`calendar/private/${email}/`),
+      AxiosInstance.get('calendar/'),
+    ]).then(([privateRes, publicRes]) => {
+      console.log('fetch private calendardata', privateRes.data);
+      console.log('fetch public calendardata', publicRes.data);
+
+      // ✅ tag each with its source
+      const privateEvents = privateRes.data.map(e => ({ ...e, source: 'private' }));
+      const publicEvents = publicRes.data.map(e => ({ ...e, source: 'public' }));
+
+      // ✅ merge into one calendar list
+      const allEvents = [...privateEvents, ...publicEvents];
+
+      // ✅ extract status options (unique)
+      const allOptions = [...new Set(allEvents.map(e => e.status))];
+
+      setCalendar(allEvents);
+      setOption(allOptions);
+      setSelected(allOptions);
+    }).catch(err => console.error('Failed fetching calendar data:', err));
+  }, []);
 
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
@@ -228,7 +270,7 @@ export default function Calendar() {
   }
 
   const handleEventClick = (data) => {
-    navigate(`${data.event.id}/`)
+    navigate(`${data.event.id}/`, { state: { source: data.event.extendedProps.source } })
   }
 
   const handleEventDidMount = (info) => {
@@ -245,23 +287,21 @@ export default function Calendar() {
   const handleEventChange = (changeInfo) => {
     const updatedEvent = changeInfo.event;
     const email = localStorage.getItem('email')
+    const source = updatedEvent.extendedProps.source;//tadi barusan di tambahin source(kenapoa work karena hardcode)
 
-    email?
-    AxiosInstance.patch(`calendar/private/${email}/${updatedEvent.id}/`, {
+    const endpoint =
+    source === 'private'
+      ? `calendar/private/${email}/${updatedEvent.id}/`
+      : `calendar/${updatedEvent.id}/`;
+
+    AxiosInstance.patch(endpoint, {
       title: updatedEvent.title,
       start: updatedEvent.startStr,
       end: updatedEvent.endStr,
       status: updatedEvent.extendedProps.status,
       description: updatedEvent.extendedProps.description
     }).then((res)=>console.log('patch private data', res.data))
-    :
-    AxiosInstance.patch(`calendar/${updatedEvent.id}/`, {
-      title: updatedEvent.title,
-      start: updatedEvent.startStr,
-      end: updatedEvent.endStr,
-      status: updatedEvent.extendedProps.status,
-      description: updatedEvent.extendedProps.description
-    }).then((res)=>console.log('patch public data', res.data))
+    .catch((err) => console.error(`failed to patch ${source} data`, err));
   }
 
   return (

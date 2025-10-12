@@ -11,6 +11,9 @@ import jwt
 from django.conf import settings
 from .models import Calendars, CalendarStatus, Themes, ActiveTheme, Profile, Experience, Education, Avatar, Skill, MyUser, Channel, Message
 
+from django.shortcuts import get_object_or_404
+from .services import send_private_message
+from .models import MyUser
 # from rest_framework.permissions import IsAuthenticated
 
 
@@ -194,9 +197,13 @@ class ProfileAPI(APIView):
     # permission_classes = [IsAuthenticated]
     serializer_class = ProfileSerializer
     
-    def get(self, request, email=None): 
-        queryset = Profile.objects.filter(email=email).first()
-        serializer = self.serializer_class(queryset)
+    def get(self, request, email=None):
+        if email:
+            queryset = Profile.objects.filter(email=email).first()
+            serializer = self.serializer_class(queryset)
+            return Response(serializer.data)
+        queryset = Profile.objects.all()
+        serializer = self.serializer_class(queryset, many=True)
         return Response(serializer.data)
     
     def post(self, request):
@@ -300,73 +307,158 @@ class AvatarAPI(APIView):
         else:
             return Response(serializer.errors, status=400)
     
-    def get(self, request, pk=None): 
-        queryset = Avatar.objects.filter(pk=pk).first()
-        serializer = self.serializer_class(queryset)
+    def get(self, request, pk=None):
+        if pk:
+            queryset = Avatar.objects.filter(pk=pk).first()
+            serializer = self.serializer_class(queryset)
+            return Response(serializer.data)
+        queryset = Avatar.objects.all()
+        serializer = self.serializer_class(queryset, many=True)
         return Response(serializer.data)
     
 class ChannelAPI(APIView):
     serializer_class = ChannelSerializer
-    def post(self, request):
-        serializer = self.serializer_class(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        else:
-            return Response(serializer.errors, status=400)
-    
-    def get(self, request, email=None, pk=None):
-        if email:
-            channel = Channel.objects.filter(email=email).first()
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk=None):
+        if pk:
+            channel = get_object_or_404(Channel, pk=pk, participants=request.user)
             serializer = self.serializer_class(channel)
             return Response(serializer.data)
-        else:
-            if pk:
-                channel = Channel.objects.filter(pk=pk).first()
-                serializer = self.serializer_class(channel)
-                return Response(serializer.data)
-            else:
-                channel = Channel.objects.all()
-                serializer = self.serializer_class(channel, many=True)
-                return Response(serializer.data)
 
-    def patch(self, request, email=None):
-        channel = Channel.objects.filter(email=email).first()
-        serializer = self.serializer_class(channel, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        else:
-            return Response(serializer.errors, status=400)
-        
+        # All channels where user participates
+        channels = Channel.objects.filter(participants=request.user).prefetch_related("participants")
+        data = []
+        for channel in channels:
+            data.append({
+                "id": channel.id,
+                "name": channel.name if channel.is_group else None,
+                "is_group": channel.is_group,
+                "participants": [u.email for u in channel.participants.all()],
+                "created_at": channel.created_at,
+            })
+        return Response(data, status=200)
+
+    def post(self, request):
+        participant_ids = request.data.get('participant_ids', [])
+        is_group = request.data.get('is_group', False)
+        name = request.data.get('name', '')
+
+        if not participant_ids:
+            return Response({"error": "participant_ids required"}, status=400)
+
+        # Always include current user
+        participants = list(MyUser.objects.filter(id__in=participant_ids))
+        if request.user not in participants:
+            participants.append(request.user)
+
+        # ✅ For private chat (is_group=False), check if channel already exists
+        if not is_group:
+            existing_channel = (
+                Channel.objects.filter(is_group=False, participants__in=[request.user])
+                .filter(participants__in=participant_ids)
+                .distinct()
+            )
+
+            # Check same set of participants (only two users)
+            for ch in existing_channel:
+                if set(ch.participants.values_list("id", flat=True)) == set([p.id for p in participants]):
+                    serializer = self.serializer_class(ch)
+                    return Response(serializer.data, status=200)
+
+        # Otherwise create new channel
+        channel = Channel.objects.create(name=name if is_group else "", is_group=is_group, photourl="")
+        channel.participants.add(*participants)
+        serializer = self.serializer_class(channel)
+        return Response(serializer.data, status=201)
+
+
+
 class MessageAPI(APIView):
     serializer_class = MessageSerializer
-    def post(self, request):
-        serializer = self.serializer_class(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        else:
-            return Response(serializer.errors, status=400)
+
+    # authentication_classes = [JWTAuthentication]
+    # permission_classes = [permissions.IsAuthenticated]
+
+    # permission_classes = [permissions.IsAuthenticated]  # JWT auth should already be set up
+
+    # def post(self, request):
+    #     serializer = self.serializer_class(data=request.data)
+    #     if serializer.is_valid():
+    #         serializer.save()
+    #         return Response(serializer.data)
+    #     else:
+    #         return Response(serializer.errors, status=400)
     
-    def get(self, request, email=None, pk=None):
+    def post(self, request):
+        sender = request.user
+        to_email = request.data.get('to_email')
+        message_text = request.data.get('message')
+        
+        if not to_email or not message_text:
+            return Response({"error": "to_email and message are required"}, status=400)
+        
+        receiver = get_object_or_404(MyUser, email=to_email)
+        
+        # Call the service to handle private message creation
+        message = send_private_message(sender, receiver, message_text)
+        
+        return Response({
+            "message_id": message.id,
+            "channel": message.channel,
+            "from": sender.email,
+            "to": receiver.email,
+            "message": message.message,
+            "timestamp": message.timestamp
+        }, status=201)
+        
+    # def get(self, request, sender=None, pk=None, channel=None):
+    #     if channel:
+    #         # fetch all messages for a given channel
+    #         messages = Message.objects.filter(channel=channel).order_by("timestamp")
+    #     elif pk:
+    #         if sender:
+    #             message = Message.objects.filter(sender__email=sender, pk=pk)
+    #         else:
+    #             message = Message.objects.all()
+    #     else:#sender auto
+    #         message = Message.objects.filter(sender__email=sender)
+    #     serializer = self.serializer_class(message, many=True)
+    #     return Response(serializer.data)
+    def get(self, request, sender=None, pk=None):
+        # ✅ Get query parameters from request.query_params
+        channel_id = request.query_params.get('channel')  # Gets ?channel=5
+        
+        # Filter by channel if provided
+        if channel_id:
+            messages = Message.objects.filter(channel_id=channel_id).order_by("timestamp")
+            serializer = self.serializer_class(messages, many=True)
+            return Response(serializer.data)
+        
+        # Get specific message by PK
         if pk:
-            if email:
-                message = Message.objects.filter(email=email, pk=pk)
-                serializer = self.serializer_class(message, many=True)
-                return Response(serializer.data)
+            if sender:
+                message = Message.objects.filter(sender__email=sender, pk=pk)
             else:
-                message = Message.objects.all()
-                serializer = self.serializer_class(message, many=True)
-                return Response(serializer.data)
-                
-        else:
-            message = Message.objects.filter(email=email)
+                message = Message.objects.filter(pk=pk)
             serializer = self.serializer_class(message, many=True)
             return Response(serializer.data)
-    
-    def patch(self, request, email=None, pk=None):
-        message = Message.objects.filter(email=email, pk=pk).first()
+        
+        # Get all messages from sender
+        if sender:
+            messages = Message.objects.filter(sender__email=sender).order_by("timestamp")
+            serializer = self.serializer_class(messages, many=True)
+            return Response(serializer.data)
+        
+        # Default: return all messages (maybe restrict this in production)
+        messages = Message.objects.all().order_by("timestamp")
+        serializer = self.serializer_class(messages, many=True)
+        return Response(serializer.data)
+
+    def patch(self, request, sender=None, pk=None):
+        message = Message.objects.filter(sender__email=sender, pk=pk).first()
         serializer = self.serializer_class(message, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
@@ -374,8 +466,11 @@ class MessageAPI(APIView):
         else:
             return Response(serializer.errors, status=400)
         
-    def delete(self, request, email=None, pk=None):
-        message = Message.objects.filter(email=email, pk=pk).first()
+    def delete(self, request, sender=None, pk=None):
+        message = Message.objects.filter(sender__email=sender, pk=pk).first()
         message.delete()
         return Response(status=204)
+
+#ganti karena emialnya udahj diliianginm
+
         

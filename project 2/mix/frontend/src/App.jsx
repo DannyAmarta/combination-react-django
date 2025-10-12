@@ -21,6 +21,8 @@ import Profile from '../component/profile/Profile';
 import ChatFull from '../component/chat/ChatFull';
 import ResetRequest from '../component/auth/ResetRequest';
 import PasswordReset from '../component/auth/PasswordReset';
+import AppointmentListWithLocalizationProvider from '../component/dashboard/AppointmentList';
+import ProfileEmail from '../component/dashboard/ProfileShowcase';
 
 
 function App() {
@@ -83,7 +85,8 @@ function App() {
             <Routes>
               <Route element={<ProtectedView/>}>
                 <Route path='/forum/' element={<ChatFull/>}></Route>
-                <Route path='/home/' element={<Test/>}></Route>
+                <Route path='/home/' element={<AppointmentListWithLocalizationProvider/>}></Route>
+                <Route path='/home/:peopleEmail/' element={<ProfileEmail/>}></Route>
                 <Route path='/schedule/' element={<Calendar/>}></Route>
                 <Route path='/schedule/:id/' element={<DateInfo/>}></Route>
                 <Route path="/edit/:id/" element={<EditThemes/>}></Route>

@@ -6,6 +6,7 @@ import { MessageLeft, MessageRight } from "./ChatMessage.jsx";
 import { ChatInput } from "./ChatInput.jsx";
 import useMediaQuery from '@mui/material/useMediaQuery';
 import ChatModal from './ModalMessage.jsx';
+import { useLocation } from 'react-router-dom';
 
 const ChatAppContainer = styled('div')(({ theme }) => ({
   '--vertical-padding': '3vh',
@@ -152,22 +153,57 @@ const useStyles = makeStyles(() => ({
 
 const ChatFull = () => {
   const theme = useTheme();
-  
+  const location = useLocation();
+
   const [search, setSearch] = useState('');
   const [activeRoomId, setActiveRoomId] = useState(null);
-  const [room, setRoom] = useState([{ id: 0, email: 'example@example.com', photourl: '' }]);
-  const [redChat, setRedChat] = useState([]);
-  const [blueChat, setBlueChat] = useState([]);
+  const [room, setRoom] = useState([{ 
+    id: 1,
+    profiles: {
+        id: 1,
+        exp_id: 1,
+        edu_id: 1,
+        ava_id: 1,
+        firstName: "John",
+        lastName: "Doe",
+        email: "Theme@gmail.com",
+        phone: "+1 234 567 8900",
+        location: "New York, USA",
+        role: "Senior Software Engineer",
+        skill: [
+            1
+        ],
+        skill_name: [
+            "ActionScript"
+        ],
+        is_creatted: true
+    },
+    "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "profile": 1
+  }]);
+  // const [redChat, setRedChat] = useState([]);
+  // const [blueChat, setBlueChat] = useState([]);
+  // const [firstChannel, setFirstChannel] = useState(0);
   const [sortedChat, setSortedChat] = useState([]);
   const [friendEmail, setFriendEmail] = useState('');
-  const [firstChannel, setFirstChannel] = useState(0);
   const [modal, setModal] = useState(false)
-  const email = localStorage.getItem('email');
+  const [channelData, setChannelData] = useState([])
   
-  const filteredRooms = room.filter(room =>
-    room.email?.toLowerCase().includes(search.toLowerCase())
-  );
-  
+  // WebSocket reference
+  const ws = useRef(null);
+  const [wsConnected, setWsConnected] = useState(false);
+
+  const currentUserEmail = localStorage.getItem('email');
+  const filteredRooms = room.filter(r => {
+    if (!r || !r.profiles) return false;
+    const email = r.profiles.email || '';
+    // ✅ Don't show your own profile
+    if (email.toLowerCase() === currentUserEmail?.toLowerCase()) {
+      return false;
+    }
+    return email.toLowerCase().includes(search.toLowerCase());
+  });
+
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [mobileView, setMobileView] = useState('list');
 
@@ -175,66 +211,369 @@ const ChatFull = () => {
     setActiveRoomId(id);
     if (isMobile) setMobileView('chat');
   };
-
+  // Load rooms on mount
   useEffect(() => {
-    AxiosInstance.get('channel/').then((res) => {
-      setRoom(res.data);
-      setFirstChannel(res.data[0].id);
-    });
+    AxiosInstance.get(`avatar/`)
+      .then((res)=>{
+        console.log('avatar for chat(setroom)', res.data)
+        // Validate the data before setting
+        const validRooms = (res.data || []).filter(room => 
+          room && room.profiles && room.profiles.id
+        );
+        setRoom(validRooms);
+      })
+      .catch((err) => {
+        console.error('Error fetching avatars:', err);
+        setRoom([]);
+      });
+    
+    // setFirstChannel(null);
   }, []);
 
-  useEffect(() => {
-    AxiosInstance.get(`message/${email}`).then((res) => {
-      setRedChat(res.data);
-      AxiosInstance.get(`channel/${activeRoomId}`).then((res) => {
-        setFriendEmail(res.data.email);
-        if (activeRoomId === firstChannel) {
-          AxiosInstance.get(`message/1/`).then((res) => {// sebenernya ga penting yang penting int idd, selain 0
-            setBlueChat(res.data);
-          });
-        } else {
-          AxiosInstance.get(`message/${res.data.email}`).then((res) => {
-            setBlueChat(res.data);
-          });
-        }
-      });
-    });
-  }, [activeRoomId]);
+  // useEffect(()=>{
+  //   console.log("fRooms data:", filteredRooms);
+  // },[filteredRooms])
+  
+  // useEffect(()=>{
+  //   console.log("Rooms data:", room);
+  // },[room])
 
-  useEffect(() => {
-    if (redChat.length === 0 && blueChat.length === 0) return setSortedChat([]);
-    const filterredRed = redChat.filter(res => res.to === friendEmail);
-    const filterredBlue =
-      activeRoomId === firstChannel ?
-        blueChat.filter(res => res.to === friendEmail)
-        :
-        blueChat.filter(res => res.to === localStorage.getItem('email'));
-        
-        const merged = [...filterredRed, ...filterredBlue]
-        // .sort((a, b) => {
-        //   const dateA = new Date(a.timestamp.replace(" ", "T"));
-        //   const dateB = new Date(b.timestamp.replace(" ", "T"));
-        //   return dateA - dateB;
-        // });
 
-        const uniqueMessages = Array.from(
-          new Map(merged.map(msg => [msg.id, msg])).values()
+  // 👇 Auto-load channel if navigated from another page
+  useEffect(() => {
+    const channelIdFromNav = location.state?.channel_id;
+    if (!channelIdFromNav) return;
+
+    console.log('📡 Auto-connecting to channel from navigate:', channelIdFromNav);
+
+    const loadChannelById = async () => {
+      try {
+        const channelRes = await AxiosInstance.get(`channel/${channelIdFromNav}/`);
+        console.log('✅ Loaded channel via navigate:', channelRes.data);
+        setChannelData(channelRes.data);
+
+        // ✅ Mark this as active chat so rendering and input work
+        setActiveRoomId(channelRes.data.participants?.find(
+          p => p.email !== localStorage.getItem('email')
+        )?.id || channelIdFromNav);
+
+        // ✅ Optionally set friend email
+        const other = channelRes.data.participants?.find(
+          p => p.email !== localStorage.getItem('email')
         );
-        
-        const sortedUniqueMessages = uniqueMessages.sort((a, b) => {
-          const dateA = new Date(a.timestamp.replace(" ", "T"));
-          const dateB = new Date(b.timestamp.replace(" ", "T"));
-          return dateA - dateB;
+        if (other) setFriendEmail(other.email);
+
+        // ✅ Load messages
+        const messagesRes = await AxiosInstance.get(`message/`, {
+          params: { channel: channelIdFromNav }
         });
 
-    setSortedChat(sortedUniqueMessages);
-  }, [redChat, blueChat]);
+        const loadedMessages = messagesRes.data.map(msg => ({
+          id: msg.id,
+          sender: msg.sender,
+          email: msg.sender_email || "Unknown",
+          message: msg.message,
+          to: msg.to,
+          timestamp: msg.timestamp,
+          channel: msg.channel,
+          channels: {
+            photourl: channelRes.data.photourl,
+            participants: channelRes.data.participants || []
+          }
+        }));
+
+        setSortedChat(loadedMessages);
+      } catch (err) {
+        console.error('❌ Failed to auto-load channel:', err);
+      }
+    };
+
+    loadChannelById();
+  }, [location.state?.channel_id]);
+
+
+
+  // WebSocket connection for active room
+  useEffect(() => {
+
+    // if (!activeRoomId) return;
+    if (!channelData || !channelData.id) return;
+
+    // Close existing WebSocket
+    if (ws.current) {
+      ws.current.close();
+    }
+
+    // Create WebSocket connection
+    const channelId = channelData.id;
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/chat/${channelId}/`;
+    
+    console.log('🔌 Connecting WebSocket to channel:', channelId);
+    ws.current = new WebSocket(wsUrl);
+
+    ws.current.onopen = () => {
+      console.log('WebSocket Connected to room:', channelId);
+      setWsConnected(true);
+    };
+
+    ws.current.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        // More robust validation
+        if (!data || typeof data !== 'object' || !data.message || !data.id) {
+          console.warn('Invalid message structure:', data);
+          return;
+        }
+        console.log('WebSocket message received:', data);
+        
+        // Add new message to sortedChat
+        const newMessage = {
+          id: data.id,
+          email: data.email || "",       // fallback if no sender id
+          message: data.message || "",
+          to: data.to || "",
+          timestamp: data.timestamp || new Date().toISOString(),
+          channel: channelId,
+          channels: {
+            photourl: channelData.photourl,
+            participants: channelData.participants || [] // ✅ ensure always array
+          }
+        };
+      
+        console.log('newMessage setsortedchat', newMessage)
+        setSortedChat(prev => {
+          // Check if message already exists (to avoid duplicates)
+          const exists = prev.some(msg => msg && msg.id === newMessage.id);
+          if (exists) return prev;
+          return [...prev, newMessage];
+        });
+      } catch (err) {
+        console.error('Error processing WebSocket message:', err);
+      }
+    };
+
+    ws.current.onerror = (error) => {
+      console.error('WebSocket Error:', error);
+      setWsConnected(false);
+    };
+
+    ws.current.onclose = () => {
+      console.log('WebSocket Disconnected');
+      setWsConnected(false);
+    };
+
+    // Cleanup on unmount or when room changes
+    return () => {
+      if (ws.current) {
+        ws.current.close();
+      }
+    };
+  }, [channelData]);
+
+  // Load messages when active room changes
+  // useEffect(() => {
+  //   if (!activeRoomId) return;
+
+  //   const selectedRoom = room.find(r => r.profiles?.id === activeRoomId);
+  //   if (!selectedRoom) return;
+    
+  //   console.log('selected room', selectedRoom)
+  //   console.log('to be submitted.. post ch')
+  //   console.log('name', selectedRoom.profiles.email)
+  //   console.log('participants', activeRoomId)
+  //   AxiosInstance.post('channel/', {
+  //     name: selectedRoom.profiles.email,
+  //     is_group: false,
+  //     participant_ids: [activeRoomId],
+  //     photourl: //selectedRoom.avatar ||  
+  //     "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",  
+  //   }).then((channelRes) => {
+  //       console.log('✅ Channel created/retrieved:', channelRes.data);
+  //       const channelId = channelRes.data.id;
+        
+  //       // Set channel data and friend email
+  //       setChannelData(channelRes.data);
+  //       setFriendEmail(selectedRoom.profiles.email);
+        
+  //       // 2. ✅ Fetch all messages for this channel
+  //       return AxiosInstance.get(`message/`, {
+  //         params: { channel: channelId }  // Filter by channel ID
+  //       });
+  //     })
+  //     .then((messagesRes) => {
+  //       console.log('✅ Loaded messages:', messagesRes.data);
+        
+  //       // 3. Transform backend messages to frontend format
+  //       const loadedMessages = messagesRes.data.map(msg => {
+  //         // find sender participant by id
+  //         const senderParticipant = channelRes.data.participants?.find(p => p.id === msg.sender);
+  //         return {
+  //           id: msg.id,
+  //           sender: msg.sender,
+  //           email: senderParticipant?.email || "Unknown",
+  //           message: msg.message,
+  //           to: msg.to,
+  //           timestamp: msg.timestamp,
+  //           channel: msg.channel,
+  //           channels: {
+  //             photourl: channelRes.data.photourl,
+  //             participants: channelRes.data.participants || []
+  //           }
+  //         };
+  //       });
+        
+  //       // 4. Load into state - replaces old messages
+  //       console.log('loadedMessages', loadedMessages)
+  //       setSortedChat(loadedMessages);
+  //     })
+  //     .catch((err) => {
+  //       console.error('❌ Error loading channel/messages:', err);
+  //       console.error('Error details:', err.response?.data);
+        
+  //       // Still set friend email even if fetch fails
+  //       setFriendEmail(selectedRoom.profiles.email);
+  //       setSortedChat([]);  // Clear old messages on error
+  //     });
+  //   }, [activeRoomId, room]);
+  useEffect(() => {
+    if (!activeRoomId) return;
+
+    const selectedRoom = room.find(r => r.profiles?.id === activeRoomId);
+    if (!selectedRoom) return;
+
+    const loadChannel = async () => {
+      try {
+        const channelRes = await AxiosInstance.post('channel/', {
+          name: selectedRoom.profiles.email,
+          is_group: false,
+          participant_ids: [activeRoomId],
+          photourl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e..."
+        });
+
+        console.log('✅ Channel created/retrieved:', channelRes.data);
+        setChannelData(channelRes.data);
+        setFriendEmail(selectedRoom.profiles.email);
+
+        const messagesRes = await AxiosInstance.get(`message/`, {
+          params: { channel: channelRes.data.id }
+        });
+
+        console.log('✅ Loaded messages:', messagesRes.data);
+
+        const loadedMessages = messagesRes.data.map(msg => {
+          const senderParticipant = channelRes.data.participants?.find(
+            p => p.id === msg.sender
+          );
+          return {
+            id: msg.id,
+            sender: msg.sender,
+            email: senderParticipant?.email || "Unknown",
+            message: msg.message,
+            to: msg.to,
+            timestamp: msg.timestamp,
+            channel: msg.channel,
+            channels: {
+              photourl: channelRes.data.photourl,
+              participants: channelRes.data.participants || []
+            }
+          };
+        });
+
+        setSortedChat(loadedMessages);
+      } catch (err) {
+        console.error('❌ Error loading channel/messages:', err);
+        setFriendEmail(selectedRoom.profiles.email);
+        setSortedChat([]);
+      }
+    };
+
+    loadChannel();
+  }, [activeRoomId, room]);
+
+  // useEffect(() => {
+  //   if (redChat.length === 0 && blueChat.length === 0) return setSortedChat([]);
+    
+  //   // Filter out any invalid messages first
+  //   const validRedChat = redChat.filter(msg => msg && msg.message && msg.id);
+  //   const validBlueChat = blueChat.filter(msg => msg && msg.message && msg.id);
+    
+  //   const filterredRed = validRedChat.filter(res => res.to === friendEmail);
+  //   const filterredBlue =
+  //     activeRoomId === firstChannel ?
+  //       validBlueChat.filter(res => res.to === friendEmail)
+  //       :
+  //       validBlueChat.filter(res => res.to === localStorage.getItem('email'));
+    
+  //   const merged = [...filterredRed, ...filterredBlue]
+
+  //   const uniqueMessages = Array.from(
+  //     new Map(merged.map(msg => [msg.id, msg])).values()
+  //   );
+    
+  //   const sortedUniqueMessages = uniqueMessages.sort((a, b) => {
+  //     const dateA = new Date(a.timestamp.replace(" ", "T"));
+  //     const dateB = new Date(b.timestamp.replace(" ", "T"));
+  //     return dateA - dateB;
+  //   });
+
+  //   setSortedChat(sortedUniqueMessages);
+  // }, [redChat, blueChat, friendEmail, activeRoomId, firstChannel]);
 
   const messagesEndRef = useRef(null);
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    console.log('sortedchat', sortedChat)
+    // Safe logging
+    if (sortedChat && Array.isArray(sortedChat)) {
+      // console.log('sortedchat', sortedChat.filter(msg => msg && msg.message));
+    }
   }, [sortedChat]);
+  // sort for coloring text and location left or right
+  useEffect(() => {
+    // setInterval(()=>{
+    //   console.log('sortedchat', sortedChat.filter(msg => msg && msg.message));
+    // },[100000])
+    // if (redChat.length === 0 && blueChat.length === 0) return setSortedChat([]);
+    
+    // Filter out any invalid messages first
+    const validRedChat = sortedChat.filter(msg => msg && msg.message && msg.id);
+    const validBlueChat = sortedChat.filter(msg => msg && msg.message && msg.id);
+    
+    const filterredRed = validRedChat.map(res => {
+      const other = res.channels.participants.find(
+        p => p.email !== localStorage.getItem('email')
+      );
+      return {
+        ...res,
+        otherParticipant: other
+      };
+    });
+    const filterredBlue = validBlueChat.map(res => {
+      const other1 = res.channels.participants.find(
+        p => p.email === localStorage.getItem('email')
+      );
+      return {
+        ...res,
+        otherParticipant: other1
+      };
+    });
+    
+    const merged = [...filterredRed, ...filterredBlue]
+
+    const uniqueMessages = Array.from(
+      new Map(merged.map(msg => [msg.id, msg])).values()
+    );
+    
+    const sortedUniqueMessages = uniqueMessages.sort((a, b) => {
+      const dateA = new Date(a.timestamp.replace(" ", "T"));
+      const dateB = new Date(b.timestamp.replace(" ", "T"));
+      return dateA - dateB;
+    });
+    // setInterval(()=>{
+    //   console.log('sortedUniqueMessages', sortedUniqueMessages)
+    // },[10000])
+    setSortedChat(sortedUniqueMessages);
+  }, [friendEmail, activeRoomId]);// JANGAN BY SORTEDCHAT NANTI KE TRIGGERRR TERUS JADI NGEFREEZE GK MAU LOAD CHAT 
 
   const classes = useStyles();
 
@@ -244,6 +583,23 @@ const ChatFull = () => {
       width: isMobile ? '100%' : '80vw',
       height: isMobile ? '100vh' : '80vh'
     }}>
+      {/* Connection status indicator */}
+      <div style={{
+        position: 'fixed',
+        top: 10,
+        right: 10,
+        padding: '5px 10px',
+        borderRadius: '5px',
+        background: wsConnected ? '#4caf50' : '#f44336',
+        color: 'white',
+        fontSize: '12px',
+        zIndex: 9999
+      }}>
+        {wsConnected ? '● Connected' : '● Disconnected'}
+      </div>
+
+
+      
       {!isMobile && (
         <>
         <ChatModal
@@ -267,12 +623,23 @@ const ChatFull = () => {
               }}
             />
             <ul>
-              {filteredRooms.map(({ id, email, photourl }) => (
-                <ChatItem key={id} active={activeRoomId === id} onClick={() => handleSelectRoom(id)}>
-                  <img alt='room-img' src={photourl} />
-                  <div><span>{id === firstChannel? "Public Channel" : email}</span></div>
-                </ChatItem>
-              ))}
+               {filteredRooms.map(({ profiles, avatar }) => {
+                 // Extra safety check
+                 if (!profiles || !profiles.id) return null;
+                 
+                 return (
+                   <ChatItem key={profiles.id} active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
+                     <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
+                     <div>
+                        <span>
+                          {profiles?.is_group 
+                            ? (profiles?.name === "Public" ? "Public Channel" : (profiles?.name || "Group Chat")) 
+                            : profiles?.email || "Unknown"}
+                        </span>
+                     </div>
+                   </ChatItem>
+                 );
+               })}
             </ul>
           </ChatContainer>
 
@@ -280,35 +647,53 @@ const ChatFull = () => {
             <Chat>
               <div className={classes.paper} elevation={2}>
                 <div className={classes.messagesBody}>
-                  {activeRoomId ?
-                    sortedChat.map((msg, i) =>
-                      msg.email === localStorage.getItem('email') ? (
+                  {activeRoomId &&
+                    sortedChat
+                    .filter(msg => msg && msg.message) // Filter out invalid messages
+                    .map((msg, i) => {
+                      // find the participant who sent this message
+                      const senderParticipant = msg.channels?.participants?.find(
+                        p => p.email === msg.email//email di parti harus sama dg yang di sortedChat
+                      );
+
+                      // my email from localStorage
+                      const myEmail = localStorage.getItem("email");
+
+                      // check if this message belongs to me
+                      const isMine = senderParticipant?.email === myEmail;
+
+                      return isMine ? (
                         <MessageRight
                           key={i}
                           message={msg.message}
                           timestamp={msg.timestamp}
                           photoURL={msg.channels?.photourl}
-                          displayName={msg.email}
+                          displayName={myEmail}
                           setModal={setModal}
                           myid={msg.id}
-                          />
-                        ) : (
-                          <MessageLeft
+                        />
+                      ) : (
+                        <MessageLeft
                           key={i}
                           message={msg.message}
                           timestamp={msg.timestamp}
                           photoURL={msg.channels?.photourl}
-                          displayName={msg.email}
+                          displayName={senderParticipant?.email || "Unknown"}
                           setModal={setModal}
                           myid={msg.id}
-                          />
-                      )
-                    ) : null}
+                        />
+                      );
+                    })}
                   <div ref={messagesEndRef} />
                 </div>
                 <ChatInput
-                  setId={newMsg => setSortedChat(prev => [...prev, newMsg])}
+                  ws={ws}
+                  setId={newMsg => {
+                    if (!newMsg || !newMsg.message) return;
+                    setSortedChat(prev => [...prev, newMsg])
+                  }}
                   friend={friendEmail}
+                  activeRoomId={activeRoomId}
                 />
               </div>
             </Chat>
@@ -334,12 +719,23 @@ const ChatFull = () => {
             }}
           />
           <ul>
-            {filteredRooms.map(({ id, email, photourl }) => (
-              <ChatItem key={id} active={activeRoomId === id} onClick={() => handleSelectRoom(id)}>
-                <img alt='room-img' src={photourl} />
-                <div><span>{id === firstChannel? "Public Channel" : email}</span></div>
-              </ChatItem>
-            ))}
+            {filteredRooms.map(({ profiles, avatar }) => {
+              // Extra safety check
+              if (!profiles || !profiles.id) return null;
+              
+              return (
+                <ChatItem key={profiles.id} active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
+                  <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
+                  <div>
+                    <span>
+                    {profiles?.is_group 
+                      ? (profiles?.name === "Public" ? "Public Channel" : (profiles?.name || "Group Chat")) 
+                      : profiles?.email || "Unknown"}
+                    </span>
+                  </div>
+                </ChatItem>
+              );
+            })}
           </ul>
         </ChatContainer>
       )} 
@@ -358,35 +754,53 @@ const ChatFull = () => {
             </button>
             <div className={classes.paper} elevation={2}>
               <div className={classes.messagesBody}>
-                {activeRoomId ?
-                  sortedChat.map((msg, i) =>
-                    msg.email === localStorage.getItem('email') ? (
-                      <MessageRight
-                        key={i}
-                        message={msg.message}
-                        timestamp={msg.timestamp}
-                        photoURL={msg.channels?.photourl}
-                        displayName={msg.email}
-                        setModal={setModal}
-                        myid={msg.id}
-                      />
-                    ) : (
-                      <MessageLeft
-                        key={i}
-                        message={msg.message}
-                        timestamp={msg.timestamp}
-                        photoURL={msg.channels?.photourl}
-                        displayName={msg.email}
-                        setModal={setModal}
-                        myid={msg.id}
-                      />
-                    )
-                  ) : null}
+                {activeRoomId &&
+                  sortedChat
+                  .filter(msg => msg && msg.message) // Filter out invalid messages
+                  .map((msg, i) => {
+                      // find the participant who sent this message
+                      const senderParticipant = msg.channels?.participants?.find(
+                        p => p.email === msg.email//email di parti harus sama dg yang di sortedChat
+                      );
+
+                      // my email from localStorage
+                      const myEmail = localStorage.getItem("email");
+
+                      // check if this message belongs to me
+                      const isMine = senderParticipant?.email === myEmail;
+
+                      return isMine ? (
+                        <MessageRight
+                          key={i}
+                          message={msg.message}
+                          timestamp={msg.timestamp}
+                          photoURL={msg.channels?.photourl}
+                          displayName={myEmail}
+                          setModal={setModal}
+                          myid={msg.id}
+                        />
+                      ) : (
+                        <MessageLeft
+                          key={i}
+                          message={msg.message}
+                          timestamp={msg.timestamp}
+                          photoURL={msg.channels?.photourl}
+                          displayName={senderParticipant?.email || "Unknown"}
+                          setModal={setModal}
+                          myid={msg.id}
+                        />
+                      );
+                    })}
                 <div ref={messagesEndRef} />
               </div>
               <ChatInput
-                setId={newMsg => setSortedChat(prev => [...prev, newMsg])}
+                ws={ws}
+                setId={newMsg => {
+                  if (!newMsg || !newMsg.message) return;
+                  setSortedChat(prev => [...prev, newMsg])
+                }}
                 friend={friendEmail}
+                activeRoomId={activeRoomId}
               />
             </div>
           </Chat>

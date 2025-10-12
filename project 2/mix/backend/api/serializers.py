@@ -85,6 +85,7 @@ class AvatarSerializer(serializers.ModelSerializer):
         fields = '__all__'
         
 class ChannelSerializer(serializers.ModelSerializer):
+    participants = RegisterSerializer(many=True, read_only=True)
     class Meta:
         model = Channel
         fields = '__all__'

@@ -14,6 +14,7 @@ import CalenderField from '../form/CalenderField';
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import SelectField from '../form/SelectFieldCalendar';
+import SwitcherModal from './SwitcherModal';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -37,7 +38,11 @@ export default function MyModal({modal, setModal, clicked}) {
 
   const [start, setStart] = useState(null);
   const [end, setEnd] = useState(null);
-  const navigate = useNavigate()
+  
+  const [switcher, setSwitcher] = useState(false)
+  const handleSwitcher = () =>{
+    setSwitcher(!switcher)
+  }
   const formik = useFormik({
     initialValues: {
       title: '',
@@ -53,75 +58,85 @@ export default function MyModal({modal, setModal, clicked}) {
       console.log('formatted_end', formatted_end)
 
       setShow(true)
-      const email = localStorage.getItem('email')
-      email?
-      
-      AxiosInstance.post('calendar/', {
-        title: values.title,
-        start: formatted_start,
-        end: formatted_end,
-        status: values.status,
-        description: values.description,
-        email: email,
-      })
-      .then((res)=>{
-        console.log('submitted private date', res.data)
+      if(formatted_end <= formatted_start){
+        setBenar(false)
+        setBackendError('The date format must be logically right!')
         setTimeout(()=>{
-          window.location.reload()
+          setShow(false)
         },5000)
-      })
-      .catch (err =>{
-        if (err.response && err.response.data) {
-          // backend returned 400 with JSON
-          console.log(err.response.data);
-          
-          // example: err.response.data = { password: ["The password is too similar to the email."] }
-          const backendMsg = err.response.data.password
-          ? err.response.data.password.join(" ")
-          : "Something went wrong";
-          
-          // show error message in your component
-          setBackendError(backendMsg);
-          setBenar(false)
-          console.log('backendError', backendMsg)
-          setTimeout(()=>{
-           setShow(false)
-          },5000)
-        }
-      })
-      :
-      AxiosInstance.post('calendar/', {
-        title: values.title,
-        start: formatted_start,
-        end: formatted_end,
-        status: values.status,
-        description: values.description,
-      })
-      .then((res)=>{
-        console.log('submitted public date', res.data)
-        setTimeout(()=>{
-          window.location.reload()
-        },5000)
-      })
-      .catch (err =>{
-        if (err.response && err.response.data) {
-          // backend returned 400 with JSON
-          console.log(err.response.data);
-
-          // example: err.response.data = { password: ["The password is too similar to the email."] }
-          const backendMsg = err.response.data.password
-          ? err.response.data.password.join(" ")
-          : "Something went wrong";
-          
-          // show error message in your component
-          setBackendError(backendMsg);
-          setBenar(false)
-          console.log('backendError', backendMsg)
-          setTimeout(()=>{
-            setShow(false)
-          },5000)
-        }
-      })
+      }
+      else{
+        const email = localStorage.getItem('email')
+        switcher?
+          AxiosInstance.post('calendar/', {
+            title: values.title,
+            start: formatted_start,
+            end: formatted_end,
+            status: values.status,
+            description: values.description,
+            email: email,
+          })
+          .then((res)=>{
+            console.log('submitted private date', res.data)
+            setBenar(true)
+            setTimeout(()=>{
+              window.location.reload()
+            },5000)
+          })
+          .catch (err =>{
+            if (err.response && err.response.data) {
+              // backend returned 400 with JSON
+              console.log(err.response.data);
+              
+              // example: err.response.data = { password: ["The password is too similar to the email."] }
+              const backendMsg = err.response.data.password
+              ? err.response.data.password.join(" ")
+              : "Something went wrong";
+              
+              // show error message in your component
+              setBackendError(backendMsg);
+              setBenar(false)
+              console.log('backendError', backendMsg)
+              setTimeout(()=>{
+                setShow(false)
+              },5000)
+            }
+          })
+          :
+          AxiosInstance.post('calendar/', {
+            title: values.title,
+            start: formatted_start,
+            end: formatted_end,
+            status: values.status,
+            description: values.description,
+          })
+          .then((res)=>{
+            console.log('submitted public date', res.data)
+            setBenar(true)
+            setTimeout(()=>{
+              window.location.reload()
+            },5000)
+          })
+          .catch (err =>{
+            if (err.response && err.response.data) {
+              // backend returned 400 with JSON
+              console.log(err.response.data);
+  
+              // example: err.response.data = { password: ["The password is too similar to the email."] }
+              const backendMsg = err.response.data.password
+              ? err.response.data.password.join(" ")
+              : "Something went wrong";
+              
+              // show error message in your component
+              setBackendError(backendMsg);
+              setBenar(false)
+              console.log('backendError', backendMsg)
+              setTimeout(()=>{
+                setShow(false)
+              },5000)
+            }
+          })
+      }
     }
   });
 
@@ -195,6 +210,13 @@ export default function MyModal({modal, setModal, clicked}) {
             </Box>
             <Box className="myModalForm" marginTop='30px' marginBottom='20px'>
               <Button variant="contained" fullWidth type='submit'>New Appointment</Button>
+            </Box>
+
+            <Box className="myModalForm" marginLeft='200px'>
+              <SwitcherModal
+                value={switcher}
+                onChange={handleSwitcher}
+              />
             </Box>
           </form>
         </Box>
