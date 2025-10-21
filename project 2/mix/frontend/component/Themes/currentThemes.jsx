@@ -11,6 +11,25 @@ import { Divider, TextField, Typography, Paper } from '@mui/material';
 import { SketchPicker } from 'react-color';
 import { styled } from '@mui/material/styles';
 
+// ✅ Function to determine if text should be black or white based on background
+const getContrastColor = (hexColor) => {
+  if (!hexColor) return '#000000';
+  
+  // Remove # if present
+  const hex = hexColor.replace('#', '');
+  
+  // Convert to RGB
+  const r = parseInt(hex.substr(0, 2), 16);
+  const g = parseInt(hex.substr(2, 2), 16);
+  const b = parseInt(hex.substr(4, 2), 16);
+  
+  // Calculate luminance
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  
+  // Return black for light backgrounds, white for dark backgrounds
+  return luminance > 0.5 ? '#000000' : '#ffffff';
+};
+
 const OuterWrapper = styled('div')(({ theme }) => ({
   minHeight: '100vh',
   width: '100%',
@@ -29,7 +48,7 @@ const PaperContainer = styled(Paper)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   width: '1200px',
-  background: '#ffffffaa', // translucent for glassy feel
+  background: '#ffffffaa',
   backdropFilter: 'blur(10px)',
   padding: theme.spacing(5),
   boxShadow: '0 12px 30px rgba(0,0,0,0.12)',
@@ -46,7 +65,7 @@ const HeaderBar = styled('div')(({ theme }) => ({
   padding: theme.spacing(2),
   background: theme.palette.secondary.main,
   borderRadius: '16px',
-  color: 'white',
+  color: getContrastColor(theme.palette.secondary.main), // ✅ Auto contrast
   fontWeight: 600,
   fontSize: '1.5rem',
   textAlign: 'center',
@@ -60,48 +79,46 @@ const Section = styled('div')(({ theme }) => ({
 }));
 
 export default function CurrentTheme({ value, options, handleChange }) {
-    const [show, setShow] = useState(false)
-    const [backendError, setBackendError] = useState('')
-    const [benar, setBenar] = useState(false)
+  const [show, setShow] = useState(false);
+  const [backendError, setBackendError] = useState('');
+  const [benar, setBenar] = useState(false);
+  
   const Submission = (event) => {
-    setShow(true)
+    setShow(true);
     event.preventDefault();
     AxiosInstance.put(`activetheme/1/`, { theme: value })
-    .then((res) => {
-      console.log('put activetheme', res.data);
-      setTimeout(()=>{
-        window.location.reload()
-      },5000)
-    })
-    .catch (err =>{
-      if (err.response && err.response.data) {
-        // backend returned 400 with JSON
-        console.log(err.response.data);
-
-        // example: err.response.data = { password: ["The password is too similar to the email."] }
-        const backendMsg = err.response.data.password
-        ? err.response.data.password.join(" ")
-        : "Something went wrong";
-        
-        // show error message in your component
-        setBackendError(backendMsg);
-        setBenar(false)
-        console.log('backendError', backendMsg)
-        setTimeout(()=>{
-          setShow(false)
-        },5000)
-      }
-    })
+      .then((res) => {
+        console.log('put activetheme', res.data);
+        setTimeout(() => {
+          window.location.reload();
+        }, 5000);
+      })
+      .catch((err) => {
+        if (err.response && err.response.data) {
+          console.log(err.response.data);
+          const backendMsg = err.response.data.password
+            ? err.response.data.password.join(' ')
+            : 'Something went wrong';
+          setBackendError(backendMsg);
+          setBenar(false);
+          console.log('backendError', backendMsg);
+          setTimeout(() => {
+            setShow(false);
+          }, 5000);
+        }
+      });
   };
 
   const [name, setName] = useState('');
   const handleName = (event) => {
     setName(event.target.value);
   };
+  
   const [PrimaryColor, setPrimaryColor] = useState('');
   const handleChangePrimary = (color) => {
     setPrimaryColor(color.hex);
   };
+  
   const [SecondaryColor, setSecondaryColor] = useState();
   const handleChangeSecondary = (color) => {
     setSecondaryColor(color.hex);
@@ -118,6 +135,7 @@ export default function CurrentTheme({ value, options, handleChange }) {
     primary_color: PrimaryColor,
     secondary_color: SecondaryColor,
   };
+  
   const handleFormSubmit = () => {
     console.log('submittedValue', submittedValue);
     AxiosInstance.post('themes/', submittedValue).then(() => {
@@ -127,13 +145,13 @@ export default function CurrentTheme({ value, options, handleChange }) {
 
   return (
     <OuterWrapper>
-      {show? 
-        benar?
-          <Message label="Successfully submitted, CHECK YOUR EMAIL!" background="GREEN"/>
-          :
-          <Message label={backendError} background="RED"/>
-        :
-      null}
+      {show ? (
+        benar ? (
+          <Message label="Successfully submitted, CHECK YOUR EMAIL!" background="GREEN" />
+        ) : (
+          <Message label={backendError} background="RED" />
+        )
+      ) : null}
       <PaperContainer elevation={3}>
         <HeaderBar>Theme Manager</HeaderBar>
 
@@ -168,22 +186,40 @@ export default function CurrentTheme({ value, options, handleChange }) {
               }}
             >
               <Typography sx={{ fontWeight: 'bold' }}>{theme.name}</Typography>
+              {/* ✅ Primary color with auto contrast text */}
               <Box
                 sx={{
                   backgroundColor: theme.primary_color,
+                  color: getContrastColor(theme.primary_color),
                   width: '100%',
-                  height: 20,
+                  height: 40,
                   borderRadius: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 500,
+                  fontSize: '0.875rem',
                 }}
-              />
+              >
+                Primary
+              </Box>
+              {/* ✅ Secondary color with auto contrast text */}
               <Box
                 sx={{
                   backgroundColor: theme.secondary_color,
+                  color: getContrastColor(theme.secondary_color),
                   width: '100%',
-                  height: 20,
+                  height: 40,
                   borderRadius: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 500,
+                  fontSize: '0.875rem',
                 }}
-              />
+              >
+                Secondary
+              </Box>
               <Box>
                 <a
                   href={`/edit/${theme.id}/`}
@@ -277,6 +313,22 @@ export default function CurrentTheme({ value, options, handleChange }) {
               <Box>
                 <Typography variant="subtitle1">Primary Color</Typography>
                 <SketchPicker color={PrimaryColor} onChange={handleChangePrimary} />
+                {/* ✅ Preview with auto contrast */}
+                {PrimaryColor && (
+                  <Box
+                    sx={{
+                      mt: 2,
+                      p: 2,
+                      backgroundColor: PrimaryColor,
+                      color: getContrastColor(PrimaryColor),
+                      borderRadius: 1,
+                      textAlign: 'center',
+                      fontWeight: 500,
+                    }}
+                  >
+                    Preview Text
+                  </Box>
+                )}
               </Box>
               <Box>
                 <Typography variant="subtitle1">Secondary Color</Typography>
@@ -284,6 +336,22 @@ export default function CurrentTheme({ value, options, handleChange }) {
                   color={SecondaryColor}
                   onChange={handleChangeSecondary}
                 />
+                {/* ✅ Preview with auto contrast */}
+                {SecondaryColor && (
+                  <Box
+                    sx={{
+                      mt: 2,
+                      p: 2,
+                      backgroundColor: SecondaryColor,
+                      color: getContrastColor(SecondaryColor),
+                      borderRadius: 1,
+                      textAlign: 'center',
+                      fontWeight: 500,
+                    }}
+                  >
+                    Preview Text
+                  </Box>
+                )}
               </Box>
             </Box>
 

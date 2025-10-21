@@ -14,7 +14,26 @@ import MultipleSelect from '../form/MultiSelectField';
 import CalenderFieldNoDefault from '../form/CalenderFieldNoDefault';
 import dayjs from 'dayjs';
 import Box from '@mui/material/Box';
-import { styled } from '@mui/material/styles';
+import { styled, useTheme } from '@mui/material/styles';
+
+// ✅ Function to determine if text should be black or white based on background
+const getContrastColor = (hexColor) => {
+  if (!hexColor) return '#000000';
+  
+  // Remove # if present
+  const hex = hexColor.replace('#', '');
+  
+  // Convert to RGB
+  const r = parseInt(hex.substr(0, 2), 16);
+  const g = parseInt(hex.substr(2, 2), 16);
+  const b = parseInt(hex.substr(4, 2), 16);
+  
+  // Calculate luminance
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  
+  // Return black for light backgrounds, white for dark backgrounds
+  return luminance > 0.5 ? '#000000' : '#ffffff';
+};
 
 const PaperContainer = styled('div')(({ theme }) => ({
   borderRadius: 24,
@@ -54,9 +73,9 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
 
   '& .fc .fc-scrollgrid': {
     width: '100% !important',
-    tableLayout: 'fixed', // ✅ columns always fit container
+    tableLayout: 'fixed',
     borderCollapse: 'collapse',
-    borderSpacing: 0, // ✅ remove hidden extra width
+    borderSpacing: 0,
   },
 
   '& .fc .fc-scrollgrid-sync-table': {
@@ -65,7 +84,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   },
 
   '& .fc .fc-scrollgrid td, & .fc .fc-scrollgrid th': {
-    minWidth: 0, // ✅ prevent cell forcing overflow
+    minWidth: 0,
     padding: 0,
   },
 
@@ -82,7 +101,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     overflow: 'visible',
   },
   '& .fc-daygrid-day-frame:hover': {
-    boxShadow: '0 2px 6px rgba(0,0,0,0.25)', // a bit stronger on hover
+    boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
   },
   '& .fc-daygrid-day-number': {
     display: 'inline-flex',
@@ -126,7 +145,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   '& .fc-toolbar-title': {
     fontSize: '1.25rem',
     fontWeight: 600,
-    color: 'white',
+    color: getContrastColor(theme.palette.primary.main), // ✅ Auto contrast
     letterSpacing: '-0.5px',
   },
 
@@ -147,14 +166,14 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   },
 
   '& .fc-button.fc-button-active': {
-    background: '#2563eb',
-    color: '#fff',
+    background: theme.palette.secondary.main, // ✅ Use secondary color for active
+    color: getContrastColor(theme.palette.secondary.main), // ✅ Auto contrast
     fontWeight: 600,
     boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
   },
 
   '& .fc-button:focus': {
-    boxShadow: '0 0 0 2px rgba(37,99,235,0.3)',
+    boxShadow: `0 0 0 2px ${theme.palette.secondary.main}40`, // ✅ Secondary color focus
     outline: 'none',
   },
 
@@ -164,7 +183,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   },
 
   '& .fc-day-other .fc-daygrid-day-number': {
-    color: 'white',
+    color: getContrastColor(theme.palette.primary.main), // ✅ Auto contrast
     fontWeight: 500,
   },
 
@@ -185,47 +204,25 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
 }));
 
 export default function Calendar() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const theme = useTheme(); // ✅ Get theme for contrast calculations
 
-  const [modal, setModal] = useState(false)
+  const [modal, setModal] = useState(false);
 
-  const [calendar, setCalendar] = useState([])
-  const [privateCalendar, setPrivateCalendar] = useState([])
-  const [publicCalendar, setPublicCalendar] = useState([])
+  const [calendar, setCalendar] = useState([]);
+  const [privateCalendar, setPrivateCalendar] = useState([]);
+  const [publicCalendar, setPublicCalendar] = useState([]);
 
-  const [date, setDate] = useState('')
+  const [date, setDate] = useState('');
 
-  const [option, setOption] = useState([]) 
-  const [privateOption, setPrivateOption] = useState([]) 
-  const [publicOption, setPublicOption] = useState([])
+  const [option, setOption] = useState([]); 
+  const [privateOption, setPrivateOption] = useState([]); 
+  const [publicOption, setPublicOption] = useState([]);
 
-  const [selected, setSelected] = useState([]) 
-  const [privateSelected, setPrivateSelected] = useState([]) 
-  const [publicSelected, setPublicSelected] = useState([]) 
+  const [selected, setSelected] = useState([]); 
+  const [privateSelected, setPrivateSelected] = useState([]); 
+  const [publicSelected, setPublicSelected] = useState([]);
 
-  // useEffect(()=>{
-  //   AxiosInstance.get(`calendar/private/${email}/`)
-  //   .then((res)=>{
-  //     console.log('fetch private calendardata', res.data)
-  //     setPrivateCalendar(res.data)
-  //     setPrivateOption([...new Set(res.data.map((event)=>event.status))])
-  //     setPrivateSelected([...new Set(res.data.map((event)=>event.status))])
-  //     AxiosInstance.get('calendar/').then((res)=>{
-  //       console.log('fetch public calendardata', res.data)
-  //       setPublicCalendar(res.data)
-  //       setPublicOption([...new Set(res.data.map((event)=>event.status))])
-  //       setPublicSelected([...new Set(res.data.map((event)=>event.status))])
-  //     })
-  //   })
-  // },[])
-  // useEffect(()=>{
-  //   const newCalendar = [...privateCalendar, ...publicCalendar]
-  //   const newOption = [...privateOption, ...publicOption]
-  //   const newSelected = [...privateSelected, ...publicSelected]
-  //   setCalendar(newCalendar)
-  //   setOption(newOption)
-  //   setSelected(newSelected)
-  // },[privateOption, publicOption, privateCalendar, publicCalendar, privateSelected, publicSelected])
   useEffect(() => {
     const email = localStorage.getItem('email');
 
@@ -236,14 +233,11 @@ export default function Calendar() {
       console.log('fetch private calendardata', privateRes.data);
       console.log('fetch public calendardata', publicRes.data);
 
-      // ✅ tag each with its source
       const privateEvents = privateRes.data.map(e => ({ ...e, source: 'private' }));
       const publicEvents = publicRes.data.map(e => ({ ...e, source: 'public' }));
 
-      // ✅ merge into one calendar list
       const allEvents = [...privateEvents, ...publicEvents];
 
-      // ✅ extract status options (unique)
       const allOptions = [...new Set(allEvents.map(e => e.status))];
 
       setCalendar(allEvents);
@@ -252,26 +246,26 @@ export default function Calendar() {
     }).catch(err => console.error('Failed fetching calendar data:', err));
   }, []);
 
-  const [startDate, setStartDate] = useState(null)
-  const [endDate, setEndDate] = useState(null)
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
 
-  const handleChangeStart = (res) => setStartDate(res)
-  const handleChangeEnd = (res) => setEndDate(res)
+  const handleChangeStart = (res) => setStartDate(res);
+  const handleChangeEnd = (res) => setEndDate(res);
 
   const filteredEvent = calendar.filter((event)=>
     selected.includes(event.status)&&
     (!startDate || dayjs(event.start).isAfter(dayjs(startDate)))&&
     (!endDate|| dayjs(event.end).isBefore(dayjs(endDate)))
-  )
+  );
 
   const handleDateClick = (info) => {
-    setModal(true)
-    setDate(info.dateStr)
-  }
+    setModal(true);
+    setDate(info.dateStr);
+  };
 
   const handleEventClick = (data) => {
-    navigate(`${data.event.id}/`, { state: { source: data.event.extendedProps.source } })
-  }
+    navigate(`${data.event.id}/`, { state: { source: data.event.extendedProps.source } });
+  };
 
   const handleEventDidMount = (info) => {
     tippy(info.el, {
@@ -286,8 +280,8 @@ export default function Calendar() {
 
   const handleEventChange = (changeInfo) => {
     const updatedEvent = changeInfo.event;
-    const email = localStorage.getItem('email')
-    const source = updatedEvent.extendedProps.source;//tadi barusan di tambahin source(kenapoa work karena hardcode)
+    const email = localStorage.getItem('email');
+    const source = updatedEvent.extendedProps.source;
 
     const endpoint =
     source === 'private'
@@ -302,7 +296,7 @@ export default function Calendar() {
       description: updatedEvent.extendedProps.description
     }).then((res)=>console.log('patch private data', res.data))
     .catch((err) => console.error(`failed to patch ${source} data`, err));
-  }
+  };
 
   return (
     <PaperContainer>
@@ -311,16 +305,16 @@ export default function Calendar() {
         p: { xs: 0.5, md: 1 },
         mb: 2,
         display: 'flex',
-        flexDirection: { xs: 'column', md: 'row' },   // ✅ column on phone, row on desktop
+        flexDirection: { xs: 'column', md: 'row' },
         justifyContent: 'space-evenly',
-        alignItems: { xs: 'stretch', md: 'center' },  // ✅ stretch inputs full width on phone
+        alignItems: { xs: 'stretch', md: 'center' },
         gap: 2,
         borderRadius: 2,
         backgroundColor: theme.palette.primary.main,
-        color: 'white',  
+        color: getContrastColor(theme.palette.primary.main), // ✅ Auto contrast
         boxShadow: 3,
-        mx: { xs: 1, md: 2 },  // ✅ left/right margin // ✅ smaller margin on phone
-        mt: 2,  // ✅ top margin
+        mx: { xs: 1, md: 2 },
+        mt: 2,
     })}>
         <Box sx={{ width: { xs: '100%', md: '30%' }, bgcolor: 'white', borderRadius: 1, p: 1, color: 'inherit' }}>
           <MultipleSelect
@@ -378,5 +372,5 @@ export default function Calendar() {
         />
       </CalendarWrapper>
     </PaperContainer>
-  )
+  );
 }

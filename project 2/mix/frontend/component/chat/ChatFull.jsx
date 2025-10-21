@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { styled, useTheme } from '@mui/material/styles';
 import AxiosInstance from '../AxiosInstance';
-import { makeStyles } from "@mui/styles";
 import { MessageLeft, MessageRight } from "./ChatMessage.jsx";
 import { ChatInput } from "./ChatInput.jsx";
 import useMediaQuery from '@mui/material/useMediaQuery';
 import ChatModal from './ModalMessage.jsx';
 import { useLocation } from 'react-router-dom';
+import { Divider, Box, Typography } from '@mui/material';
+import { getContrastColor, commonStyles, adjustColor } from '../Themes/globalTheme';
 
 const ChatAppContainer = styled('div')(({ theme }) => ({
   '--vertical-padding': '3vh',
@@ -16,9 +17,9 @@ const ChatAppContainer = styled('div')(({ theme }) => ({
   width: '80vw',
   flexDirection: 'row',
   justifyContent: 'space-between',
-  background: '#e5e7e8',
-  boxShadow:
-    'rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px',
+  background: `linear-gradient(135deg, ${adjustColor(theme.palette.primary.main, 90)}, ${adjustColor(theme.palette.secondary.main, 90)})`,
+  boxShadow: `0 20px 60px ${theme.palette.primary.main}30, 0 8px 16px rgba(0,0,0,0.15)`,
+  transition: 'all 0.3s ease',
   [theme.breakpoints.down('md')]: {
     position: 'relative',
     width: '100%',
@@ -28,6 +29,7 @@ const ChatAppContainer = styled('div')(({ theme }) => ({
     gap: 0,
   },
 }));
+
 
 const CenterContainer = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -49,8 +51,11 @@ const Chat = styled('div')(({ theme }) => ({
   flex: 1,
   flexDirection: 'column',
   height: '80%',
-  background: '#fff',
+  background: 'linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,249,250,0.9) 100%)',
+  backdropFilter: 'blur(20px)',
   borderRadius: 30,
+  boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)',
+  border: '1px solid rgba(255,255,255,0.3)',
   [theme.breakpoints.down('md')]: {
     paddingBottom: '70px',
     width: '100%',
@@ -70,27 +75,39 @@ const ChatContainer = styled('div')(({ theme }) => ({
   borderTopLeftRadius: 24,
   borderBottomLeftRadius: 24,
   zIndex: theme.zIndex.drawer,
-  background: theme.palette.primary.main,
-  // color: theme.palette.text.primary,
-  color: 'white',
-  scrollbarWidth: 'none',
-  msOverflowStyle: 'none',
-  '&::-webkit-scrollbar': { display: 'none' },
+  background: `linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.15) 100%)`,
+  backdropFilter: 'blur(30px)',
+  color: theme.palette.text.primary,
+  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 4px 0 30px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.2)`,
+  border: `1px solid rgba(255,255,255,0.3)`,
+  ...commonStyles.customScrollbar(theme),
   '& h3': {
-    fontSize: '1.2em',
-    fontWeight: 500,
+    fontSize: '1.3em',
+    fontWeight: 700,
     padding: '0.9em var(--horizontal-space)',
+    color: theme.palette.text.primary,
+    textShadow: '0 2px 8px rgba(0,0,0,0.1)',
+    letterSpacing: '0.5px',
+    background: `linear-gradient(135deg, rgba(255,255,255,0.4), rgba(255,255,255,0.2))`,
+    backdropFilter: 'blur(10px)',
+    marginBottom: '0.5em',
+    borderRadius: '12px',
+    marginLeft: 'var(--horizontal-space)',
+    marginRight: 'var(--horizontal-space)',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.5)',
+    border: '1px solid rgba(255,255,255,0.4)',
   },
   '& ul': {
     padding: 0,
     margin: 0,
   },
   [theme.breakpoints.down('md')]: {
-    width: '100%',        // full width
-    height: '100vh',      // full height
-    borderRadius: 28,      // square corners
+    width: '100%',
+    height: '100vh',
+    borderRadius: 28,
   },
 }));
+
 
 const ChatItem = styled('li', {
   shouldForwardProp: (prop) => prop !== 'active',
@@ -101,54 +118,108 @@ const ChatItem = styled('li', {
   flex: 1,
   padding: 'var(--space) var(--horizontal-space)',
   listStyle: 'none',
-  background: active ? theme.palette.secondary.main : 'transparent',
+  background: active 
+    ? `linear-gradient(135deg, ${theme.palette.primary.main}20, ${theme.palette.primary.main}10)` 
+    : 'rgba(255, 255, 255, 0.15)',
+  backdropFilter: 'blur(10px)',
+  color: theme.palette.text.primary,
   cursor: 'pointer',
-  transition: 'all .05s',
+  transition: 'all 0.3s ease',
+  borderRadius: '12px',
+  margin: '4px 8px',
+  border: active ? `2px solid ${theme.palette.primary.main}40` : '1px solid rgba(255,255,255,0.3)',
+  boxShadow: active 
+    ? `0 6px 20px ${theme.palette.primary.main}30, inset 0 1px 0 rgba(255,255,255,0.5)` 
+    : '0 2px 8px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.4)',
   '&:hover': {
-    background: active ? theme.palette.primary.dark : 'var(--blue-active-color)',
+    background: `linear-gradient(135deg, ${theme.palette.secondary.main}25, ${theme.palette.secondary.main}15)`,
+    color: theme.palette.text.primary,
+    transform: 'translateX(8px)',
+    boxShadow: `0 8px 24px ${theme.palette.secondary.main}40, inset 0 1px 0 rgba(255,255,255,0.6)`,
+    border: `2px solid ${theme.palette.secondary.main}50`,
   },
   '& img': {
     height: '3vw',
     width: '3vw',
-    borderRadius: '20px',
+    minWidth: '40px',
+    minHeight: '40px',
+    borderRadius: '50%',
     objectFit: 'cover',
+    border: '3px solid rgba(255,255,255,0.6)',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+    transition: 'all 0.3s ease',
+    position: 'relative',
+    zIndex: 1,
+  },
+  '&:hover img': {
+    transform: 'scale(1.15)',
+    border: '3px solid rgba(255,255,255,0.9)',
+    boxShadow: `0 6px 24px ${theme.palette.secondary.main}60`,
   },
   '& div': {
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
+    zIndex: 2,
   },
   '& span': {
-    fontWeight: 500,
-    fontSize: '0.8em',
+    fontWeight: 600,
+    fontSize: '0.9em',
+    color: theme.palette.text.primary,
+    textShadow: '0 1px 3px rgba(255,255,255,0.8)',
   },
 }));
 
-const useStyles = makeStyles(() => ({
-  paper: {
-    width: "100%",
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    borderRadius: '24px 24px 24px 8px',
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    backdropFilter: 'blur(8px)',
-    boxShadow: '0 15px 40px rgba(0,0,0,0.1)',
+const StyledDivider = styled(Divider)(({ theme }) => ({
+  margin: '8px var(--horizontal-space)',
+  backgroundColor: 'rgba(255,255,255,0.3)',
+  opacity: 0.6,
+}));
+
+const SearchInput = styled('input')(({ theme }) => ({
+  margin: '0.8em var(--horizontal-space)',
+  padding: '0.7em 1em',
+  borderRadius: '12px',
+  border: `2px solid rgba(255,255,255,0.5)`,
+  width: 'calc(100% - 4*var(--horizontal-space))',
+  background: `linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85))`,
+  backdropFilter: 'blur(10px)',
+  color: theme.palette.text.primary,
+  fontSize: '0.95em',
+  fontWeight: 500,
+  transition: 'all 0.3s ease',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.6)',
+  '&:focus': {
+    outline: 'none',
+    border: `2px solid ${theme.palette.primary.main}`,
+    boxShadow: `0 8px 24px ${theme.palette.primary.main}40, inset 0 1px 0 rgba(255,255,255,0.8)`,
+    transform: 'translateY(-2px)',
+    background: `linear-gradient(135deg, #ffffff, rgba(255,255,255,0.95))`,
   },
-  messagesBody: {
-    
-    flex: 1,
-    overflowY: "auto",
-    padding: "1.2rem",
-    "&::-webkit-scrollbar": {
-      width: "6px"
-    },
-    "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "rgba(0,0,0,0.2)",
-      borderRadius: "3px"
-    }
-  }
+  '&::placeholder': {
+    color: theme.palette.text.secondary,
+    fontWeight: 400,
+  },
+}));
+
+const MessagesPaper = styled(Box)(({ theme }) => ({
+  width: "100%",
+  height: "100%",
+  display: "flex",
+  flexDirection: "column",
+  borderRadius: '24px',
+  overflow: 'hidden',
+  background: 'linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(248,249,250,0.95) 100%)',
+  backdropFilter: 'blur(20px)',
+  boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.3), inset 0 1px 0 rgba(255,255,255,0.8)',
+  border: '1px solid rgba(255,255,255,0.4)',
+}));
+
+const MessagesBody = styled(Box)(({ theme }) => ({
+  flex: 1,
+  overflowY: "auto",
+  padding: "1.5rem",
+  ...commonStyles.customScrollbar(theme),
 }));
 
 const ChatFull = () => {
@@ -157,39 +228,12 @@ const ChatFull = () => {
 
   const [search, setSearch] = useState('');
   const [activeRoomId, setActiveRoomId] = useState(null);
-  const [room, setRoom] = useState([{ 
-    id: 1,
-    profiles: {
-        id: 1,
-        exp_id: 1,
-        edu_id: 1,
-        ava_id: 1,
-        firstName: "John",
-        lastName: "Doe",
-        email: "Theme@gmail.com",
-        phone: "+1 234 567 8900",
-        location: "New York, USA",
-        role: "Senior Software Engineer",
-        skill: [
-            1
-        ],
-        skill_name: [
-            "ActionScript"
-        ],
-        is_creatted: true
-    },
-    "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-    "profile": 1
-  }]);
-  // const [redChat, setRedChat] = useState([]);
-  // const [blueChat, setBlueChat] = useState([]);
-  // const [firstChannel, setFirstChannel] = useState(0);
+  const [room, setRoom] = useState([]);
   const [sortedChat, setSortedChat] = useState([]);
   const [friendEmail, setFriendEmail] = useState('');
-  const [modal, setModal] = useState(false)
-  const [channelData, setChannelData] = useState([])
+  const [modal, setModal] = useState(false);
+  const [channelData, setChannelData] = useState([]);
   
-  // WebSocket reference
   const ws = useRef(null);
   const [wsConnected, setWsConnected] = useState(false);
 
@@ -197,7 +241,6 @@ const ChatFull = () => {
   const filteredRooms = room.filter(r => {
     if (!r || !r.profiles) return false;
     const email = r.profiles.email || '';
-    // ✅ Don't show your own profile
     if (email.toLowerCase() === currentUserEmail?.toLowerCase()) {
       return false;
     }
@@ -211,12 +254,11 @@ const ChatFull = () => {
     setActiveRoomId(id);
     if (isMobile) setMobileView('chat');
   };
-  // Load rooms on mount
+
   useEffect(() => {
     AxiosInstance.get(`avatar/`)
       .then((res)=>{
-        console.log('avatar for chat(setroom)', res.data)
-        // Validate the data before setting
+        console.log('avatar for chat(setroom)', res.data);
         const validRooms = (res.data || []).filter(room => 
           room && room.profiles && room.profiles.id
         );
@@ -226,20 +268,8 @@ const ChatFull = () => {
         console.error('Error fetching avatars:', err);
         setRoom([]);
       });
-    
-    // setFirstChannel(null);
   }, []);
 
-  // useEffect(()=>{
-  //   console.log("fRooms data:", filteredRooms);
-  // },[filteredRooms])
-  
-  // useEffect(()=>{
-  //   console.log("Rooms data:", room);
-  // },[room])
-
-
-  // 👇 Auto-load channel if navigated from another page
   useEffect(() => {
     const channelIdFromNav = location.state?.channel_id;
     if (!channelIdFromNav) return;
@@ -252,18 +282,15 @@ const ChatFull = () => {
         console.log('✅ Loaded channel via navigate:', channelRes.data);
         setChannelData(channelRes.data);
 
-        // ✅ Mark this as active chat so rendering and input work
         setActiveRoomId(channelRes.data.participants?.find(
           p => p.email !== localStorage.getItem('email')
         )?.id || channelIdFromNav);
 
-        // ✅ Optionally set friend email
         const other = channelRes.data.participants?.find(
           p => p.email !== localStorage.getItem('email')
         );
         if (other) setFriendEmail(other.email);
 
-        // ✅ Load messages
         const messagesRes = await AxiosInstance.get(`message/`, {
           params: { channel: channelIdFromNav }
         });
@@ -291,20 +318,13 @@ const ChatFull = () => {
     loadChannelById();
   }, [location.state?.channel_id]);
 
-
-
-  // WebSocket connection for active room
   useEffect(() => {
-
-    // if (!activeRoomId) return;
     if (!channelData || !channelData.id) return;
 
-    // Close existing WebSocket
     if (ws.current) {
       ws.current.close();
     }
 
-    // Create WebSocket connection
     const channelId = channelData.id;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/chat/${channelId}/`;
@@ -320,30 +340,27 @@ const ChatFull = () => {
     ws.current.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        // More robust validation
         if (!data || typeof data !== 'object' || !data.message || !data.id) {
           console.warn('Invalid message structure:', data);
           return;
         }
         console.log('WebSocket message received:', data);
         
-        // Add new message to sortedChat
         const newMessage = {
           id: data.id,
-          email: data.email || "",       // fallback if no sender id
+          email: data.email || "",
           message: data.message || "",
           to: data.to || "",
           timestamp: data.timestamp || new Date().toISOString(),
           channel: channelId,
           channels: {
             photourl: channelData.photourl,
-            participants: channelData.participants || [] // ✅ ensure always array
+            participants: channelData.participants || []
           }
         };
       
-        console.log('newMessage setsortedchat', newMessage)
+        console.log('newMessage setsortedchat', newMessage);
         setSortedChat(prev => {
-          // Check if message already exists (to avoid duplicates)
           const exists = prev.some(msg => msg && msg.id === newMessage.id);
           if (exists) return prev;
           return [...prev, newMessage];
@@ -363,7 +380,6 @@ const ChatFull = () => {
       setWsConnected(false);
     };
 
-    // Cleanup on unmount or when room changes
     return () => {
       if (ws.current) {
         ws.current.close();
@@ -371,71 +387,6 @@ const ChatFull = () => {
     };
   }, [channelData]);
 
-  // Load messages when active room changes
-  // useEffect(() => {
-  //   if (!activeRoomId) return;
-
-  //   const selectedRoom = room.find(r => r.profiles?.id === activeRoomId);
-  //   if (!selectedRoom) return;
-    
-  //   console.log('selected room', selectedRoom)
-  //   console.log('to be submitted.. post ch')
-  //   console.log('name', selectedRoom.profiles.email)
-  //   console.log('participants', activeRoomId)
-  //   AxiosInstance.post('channel/', {
-  //     name: selectedRoom.profiles.email,
-  //     is_group: false,
-  //     participant_ids: [activeRoomId],
-  //     photourl: //selectedRoom.avatar ||  
-  //     "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",  
-  //   }).then((channelRes) => {
-  //       console.log('✅ Channel created/retrieved:', channelRes.data);
-  //       const channelId = channelRes.data.id;
-        
-  //       // Set channel data and friend email
-  //       setChannelData(channelRes.data);
-  //       setFriendEmail(selectedRoom.profiles.email);
-        
-  //       // 2. ✅ Fetch all messages for this channel
-  //       return AxiosInstance.get(`message/`, {
-  //         params: { channel: channelId }  // Filter by channel ID
-  //       });
-  //     })
-  //     .then((messagesRes) => {
-  //       console.log('✅ Loaded messages:', messagesRes.data);
-        
-  //       // 3. Transform backend messages to frontend format
-  //       const loadedMessages = messagesRes.data.map(msg => {
-  //         // find sender participant by id
-  //         const senderParticipant = channelRes.data.participants?.find(p => p.id === msg.sender);
-  //         return {
-  //           id: msg.id,
-  //           sender: msg.sender,
-  //           email: senderParticipant?.email || "Unknown",
-  //           message: msg.message,
-  //           to: msg.to,
-  //           timestamp: msg.timestamp,
-  //           channel: msg.channel,
-  //           channels: {
-  //             photourl: channelRes.data.photourl,
-  //             participants: channelRes.data.participants || []
-  //           }
-  //         };
-  //       });
-        
-  //       // 4. Load into state - replaces old messages
-  //       console.log('loadedMessages', loadedMessages)
-  //       setSortedChat(loadedMessages);
-  //     })
-  //     .catch((err) => {
-  //       console.error('❌ Error loading channel/messages:', err);
-  //       console.error('Error details:', err.response?.data);
-        
-  //       // Still set friend email even if fetch fails
-  //       setFriendEmail(selectedRoom.profiles.email);
-  //       setSortedChat([]);  // Clear old messages on error
-  //     });
-  //   }, [activeRoomId, room]);
   useEffect(() => {
     if (!activeRoomId) return;
 
@@ -491,91 +442,10 @@ const ChatFull = () => {
     loadChannel();
   }, [activeRoomId, room]);
 
-  // useEffect(() => {
-  //   if (redChat.length === 0 && blueChat.length === 0) return setSortedChat([]);
-    
-  //   // Filter out any invalid messages first
-  //   const validRedChat = redChat.filter(msg => msg && msg.message && msg.id);
-  //   const validBlueChat = blueChat.filter(msg => msg && msg.message && msg.id);
-    
-  //   const filterredRed = validRedChat.filter(res => res.to === friendEmail);
-  //   const filterredBlue =
-  //     activeRoomId === firstChannel ?
-  //       validBlueChat.filter(res => res.to === friendEmail)
-  //       :
-  //       validBlueChat.filter(res => res.to === localStorage.getItem('email'));
-    
-  //   const merged = [...filterredRed, ...filterredBlue]
-
-  //   const uniqueMessages = Array.from(
-  //     new Map(merged.map(msg => [msg.id, msg])).values()
-  //   );
-    
-  //   const sortedUniqueMessages = uniqueMessages.sort((a, b) => {
-  //     const dateA = new Date(a.timestamp.replace(" ", "T"));
-  //     const dateB = new Date(b.timestamp.replace(" ", "T"));
-  //     return dateA - dateB;
-  //   });
-
-  //   setSortedChat(sortedUniqueMessages);
-  // }, [redChat, blueChat, friendEmail, activeRoomId, firstChannel]);
-
   const messagesEndRef = useRef(null);
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    // Safe logging
-    if (sortedChat && Array.isArray(sortedChat)) {
-      // console.log('sortedchat', sortedChat.filter(msg => msg && msg.message));
-    }
   }, [sortedChat]);
-  // sort for coloring text and location left or right
-  useEffect(() => {
-    // setInterval(()=>{
-    //   console.log('sortedchat', sortedChat.filter(msg => msg && msg.message));
-    // },[100000])
-    // if (redChat.length === 0 && blueChat.length === 0) return setSortedChat([]);
-    
-    // Filter out any invalid messages first
-    const validRedChat = sortedChat.filter(msg => msg && msg.message && msg.id);
-    const validBlueChat = sortedChat.filter(msg => msg && msg.message && msg.id);
-    
-    const filterredRed = validRedChat.map(res => {
-      const other = res.channels.participants.find(
-        p => p.email !== localStorage.getItem('email')
-      );
-      return {
-        ...res,
-        otherParticipant: other
-      };
-    });
-    const filterredBlue = validBlueChat.map(res => {
-      const other1 = res.channels.participants.find(
-        p => p.email === localStorage.getItem('email')
-      );
-      return {
-        ...res,
-        otherParticipant: other1
-      };
-    });
-    
-    const merged = [...filterredRed, ...filterredBlue]
-
-    const uniqueMessages = Array.from(
-      new Map(merged.map(msg => [msg.id, msg])).values()
-    );
-    
-    const sortedUniqueMessages = uniqueMessages.sort((a, b) => {
-      const dateA = new Date(a.timestamp.replace(" ", "T"));
-      const dateB = new Date(b.timestamp.replace(" ", "T"));
-      return dateA - dateB;
-    });
-    // setInterval(()=>{
-    //   console.log('sortedUniqueMessages', sortedUniqueMessages)
-    // },[10000])
-    setSortedChat(sortedUniqueMessages);
-  }, [friendEmail, activeRoomId]);// JANGAN BY SORTEDCHAT NANTI KE TRIGGERRR TERUS JADI NGEFREEZE GK MAU LOAD CHAT 
-
-  const classes = useStyles();
 
   return (
     <ChatAppContainer style={{
@@ -583,23 +453,47 @@ const ChatFull = () => {
       width: isMobile ? '100%' : '80vw',
       height: isMobile ? '100vh' : '80vh'
     }}>
-      {/* Connection status indicator */}
-      <div style={{
-        position: 'fixed',
-        top: 10,
-        right: 10,
-        padding: '5px 10px',
-        borderRadius: '5px',
-        background: wsConnected ? '#4caf50' : '#f44336',
-        color: 'white',
-        fontSize: '12px',
-        zIndex: 9999
-      }}>
-        {wsConnected ? '● Connected' : '● Disconnected'}
-      </div>
+      <Box
+        sx={{
+          position: 'fixed',
+          top: 16,
+          right: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          padding: '10px 18px',
+          borderRadius: '20px',
+          background: wsConnected 
+            ? 'linear-gradient(135deg, #10b981, #34d399)' 
+            : 'linear-gradient(135deg, #ef4444, #f87171)',
+          color: 'white',
+          fontSize: '13px',
+          fontWeight: 600,
+          zIndex: 9999,
+          boxShadow: wsConnected
+            ? '0 6px 20px rgba(16, 185, 129, 0.5)'
+            : '0 6px 20px rgba(239, 68, 68, 0.5)',
+          transition: 'all 0.3s ease',
+          cursor: 'pointer',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+            boxShadow: wsConnected
+              ? '0 8px 25px rgba(16, 185, 129, 0.6)'
+              : '0 8px 25px rgba(239, 68, 68, 0.6)',
+          }
+        }}
+      >
+        <Box
+          sx={{
+            ...commonStyles.statusIndicator(wsConnected ? '#fff' : '#fff'),
+            animation: wsConnected ? 'pulse 2s ease-in-out infinite' : 'blink 1s ease-in-out infinite',
+          }}
+        />
+        <Typography sx={{ fontWeight: 600, fontSize: '13px' }}>
+          {wsConnected ? 'Connected' : 'Disconnected'}
+        </Typography>
+      </Box>
 
-
-      
       {!isMobile && (
         <>
         <ChatModal
@@ -608,36 +502,44 @@ const ChatFull = () => {
           setModal={setModal}
         />
           <ChatContainer>
-            <h3>Direct Message</h3>
-            <input
+            <h3>💬 Direct Message</h3>
+            <SearchInput
               type="text"
-              placeholder="Search.."
+              placeholder="🔍 Search conversations..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{
-                margin: '0.5em var(--horizontal-space)',
-                padding: '0.5em',
-                borderRadius: '8px',
-                border: 'none',
-                width: 'calc(100% - 2*var(--horizontal-space))'
-              }}
             />
             <ul>
-               {filteredRooms.map(({ profiles, avatar }) => {
-                 // Extra safety check
+               {filteredRooms.map(({ profiles, avatar }, index) => {
                  if (!profiles || !profiles.id) return null;
                  
                  return (
-                   <ChatItem key={profiles.id} active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
-                     <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
-                     <div>
-                        <span>
-                          {profiles?.is_group 
-                            ? (profiles?.name === "Public" ? "Public Channel" : (profiles?.name || "Group Chat")) 
-                            : profiles?.email || "Unknown"}
-                        </span>
-                     </div>
-                   </ChatItem>
+                   <React.Fragment key={profiles.id}>
+                     <ChatItem active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
+                       <Box sx={{ ...commonStyles.pulseAnimation(theme) }}>
+                         <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
+                       </Box>
+                       <div>
+                          <Typography 
+                            component="span"
+                            sx={{ 
+                              fontWeight: 600,
+                              fontSize: '0.95rem',
+                              color: theme.palette.text.primary,
+                              ...(activeRoomId === profiles.id ? { 
+                                ...commonStyles.gradientText(theme),
+                                filter: 'brightness(1.3)'
+                              } : {})
+                            }}
+                          >
+                            {profiles?.is_group 
+                              ? (profiles?.name === "Public" ? "🌐 Public Channel" : (profiles?.name || "👥 Group Chat")) 
+                              : profiles?.email || "Unknown"}
+                          </Typography>
+                       </div>
+                     </ChatItem>
+                     {index < filteredRooms.length - 1 && <StyledDivider />}
+                   </React.Fragment>
                  );
                })}
             </ul>
@@ -645,21 +547,17 @@ const ChatFull = () => {
 
           <CenterContainer>
             <Chat>
-              <div className={classes.paper} elevation={2}>
-                <div className={classes.messagesBody}>
+              <MessagesPaper>
+                <MessagesBody>
                   {activeRoomId &&
                     sortedChat
-                    .filter(msg => msg && msg.message) // Filter out invalid messages
+                    .filter(msg => msg && msg.message)
                     .map((msg, i) => {
-                      // find the participant who sent this message
                       const senderParticipant = msg.channels?.participants?.find(
-                        p => p.email === msg.email//email di parti harus sama dg yang di sortedChat
+                        p => p.email === msg.email
                       );
 
-                      // my email from localStorage
                       const myEmail = localStorage.getItem("email");
-
-                      // check if this message belongs to me
                       const isMine = senderParticipant?.email === myEmail;
 
                       return isMine ? (
@@ -685,7 +583,7 @@ const ChatFull = () => {
                       );
                     })}
                   <div ref={messagesEndRef} />
-                </div>
+                </MessagesBody>
                 <ChatInput
                   ws={ws}
                   setId={newMsg => {
@@ -695,52 +593,58 @@ const ChatFull = () => {
                   friend={friendEmail}
                   activeRoomId={activeRoomId}
                 />
-              </div>
+              </MessagesPaper>
             </Chat>
           </CenterContainer>
         </>
       )}
 
-      {/* Mobile list */}
       {isMobile && mobileView === 'list' && (
         <ChatContainer>
-          <h3>Direct Message</h3>
-          <input
+          <h3>💬 Direct Message</h3>
+          <SearchInput
             type="text"
-            placeholder="Search.."
+            placeholder="🔍 Search conversations..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{
-              margin: '0.5em var(--horizontal-space)',
-              padding: '0.5em',
-              borderRadius: '8px',
-              border: 'none',
-              width: 'calc(100% - 2*var(--horizontal-space))'
-            }}
           />
           <ul>
-            {filteredRooms.map(({ profiles, avatar }) => {
-              // Extra safety check
+            {filteredRooms.map(({ profiles, avatar }, index) => {
               if (!profiles || !profiles.id) return null;
               
               return (
-                <ChatItem key={profiles.id} active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
-                  <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
-                  <div>
-                    <span>
-                    {profiles?.is_group 
-                      ? (profiles?.name === "Public" ? "Public Channel" : (profiles?.name || "Group Chat")) 
-                      : profiles?.email || "Unknown"}
-                    </span>
-                  </div>
-                </ChatItem>
+                <React.Fragment key={profiles.id}>
+                  <ChatItem active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
+                    <Box sx={{ ...commonStyles.pulseAnimation(theme) }}>
+                      <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
+                    </Box>
+                    <div>
+                      <Typography 
+                        component="span"
+                        sx={{ 
+                          fontWeight: 600,
+                          fontSize: '0.95rem',
+                          color: theme.palette.text.primary,
+                          ...(activeRoomId === profiles.id ? { 
+                            ...commonStyles.gradientText(theme),
+                            filter: 'brightness(1.3)'
+                          } : {})
+                        }}
+                      >
+                      {profiles?.is_group 
+                        ? (profiles?.name === "Public" ? "🌐 Public Channel" : (profiles?.name || "👥 Group Chat")) 
+                        : profiles?.email || "Unknown"}
+                      </Typography>
+                    </div>
+                  </ChatItem>
+                  {index < filteredRooms.length - 1 && <StyledDivider />}
+                </React.Fragment>
               );
             })}
           </ul>
         </ChatContainer>
       )} 
 
-      {/* Mobile chat */}
       {isMobile && mobileView === 'chat' && (
         <CenterContainer>
           <Chat>
@@ -749,24 +653,42 @@ const ChatFull = () => {
               modal={modal}
               setModal={setModal}
             />
-            <button style={{ marginBottom: '0.5rem' }} onClick={() => setMobileView('list')}>
+            <button 
+              style={{ 
+                marginBottom: '0.5rem',
+                padding: '8px 16px',
+                borderRadius: '8px',
+                border: 'none',
+                background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${adjustColor(theme.palette.primary.main, 15)})`,
+                color: 'white',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: `0 4px 12px ${theme.palette.primary.main}40`
+              }} 
+              onClick={() => setMobileView('list')}
+              onMouseEnter={(e) => {
+                e.target.style.transform = 'translateY(-2px)';
+                e.target.style.boxShadow = `0 6px 20px ${theme.palette.primary.main}50`;
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = `0 4px 12px ${theme.palette.primary.main}40`;
+              }}
+            >
               ← Back
             </button>
-            <div className={classes.paper} elevation={2}>
-              <div className={classes.messagesBody}>
+            <MessagesPaper>
+              <MessagesBody>
                 {activeRoomId &&
                   sortedChat
-                  .filter(msg => msg && msg.message) // Filter out invalid messages
+                  .filter(msg => msg && msg.message)
                   .map((msg, i) => {
-                      // find the participant who sent this message
                       const senderParticipant = msg.channels?.participants?.find(
-                        p => p.email === msg.email//email di parti harus sama dg yang di sortedChat
+                        p => p.email === msg.email
                       );
 
-                      // my email from localStorage
                       const myEmail = localStorage.getItem("email");
-
-                      // check if this message belongs to me
                       const isMine = senderParticipant?.email === myEmail;
 
                       return isMine ? (
@@ -792,7 +714,7 @@ const ChatFull = () => {
                       );
                     })}
                 <div ref={messagesEndRef} />
-              </div>
+              </MessagesBody>
               <ChatInput
                 ws={ws}
                 setId={newMsg => {
@@ -802,7 +724,7 @@ const ChatFull = () => {
                 friend={friendEmail}
                 activeRoomId={activeRoomId}
               />
-            </div>
+            </MessagesPaper>
           </Chat>
         </CenterContainer>
       )}
