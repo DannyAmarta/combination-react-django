@@ -13,25 +13,47 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # environment:
+      # EMAIL_USER: "costansinxokk@gmail.com"  # with quotes
+      # EMAIL_PASSWORD: "ghce jfzi lubf asrb"  # with quotes
+      # DEBUG: "1"
+      # DB_NAME: mydatabase
+      # DB_USER: postgres
+      # DB_PASSWORD: "1234"
+      # DB_HOST: db
+      # DB_PORT: "5432"
+
+      # USE_JAZZMIN: "1"
+      # OPENAI_API_KEY: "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"
+    env_file:
+      - .env
     environment:
-      EMAIL_USER: "costansinxokk@gmail.com"  # with quotes
-      EMAIL_PASSWORD: "ghce jfzi lubf asrb"  # with quotes
-      DEBUG: "1"
-      DB_NAME: mydatabase
-      DB_USER: postgres
-      DB_PASSWORD: "1234"
-      DB_HOST: db
-      DB_PORT: "5432"
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
+      DEBUG: ${DEBUG}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      USE_JAZZMIN: ${USE_JAZZMIN}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
     networks:
       - app-network
 
   db:
     image: postgres:17
     container_name: postgres_db
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: mydatabase
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # environment:
+    #   POSTGRES_DB: mydatabase
+    #   POSTGRES_USER: postgres
+    #   POSTGRES_PASSWORD: 1234
     ports:
       - "5433:5432"
     volumes:

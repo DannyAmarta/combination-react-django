@@ -1,14 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { styled, useTheme } from '@mui/material/styles';
+import { Box, Divider, Typography, useMediaQuery } from '@mui/material';
 import AxiosInstance from '../AxiosInstance';
 import { MessageLeft, MessageRight } from "./ChatMessage.jsx";
 import { ChatInput } from "./ChatInput.jsx";
-import useMediaQuery from '@mui/material/useMediaQuery';
 import ChatModal from './ModalMessage.jsx';
 import { useLocation } from 'react-router-dom';
-import { Divider, Box, Typography } from '@mui/material';
 import { getContrastColor, commonStyles, adjustColor } from '../Themes/globalTheme';
 
+/* =========================
+   Styled components
+   ========================= */
 const ChatAppContainer = styled('div')(({ theme }) => ({
   '--vertical-padding': '3vh',
   borderRadius: 24,
@@ -30,7 +32,6 @@ const ChatAppContainer = styled('div')(({ theme }) => ({
   },
 }));
 
-
 const CenterContainer = styled('div')(({ theme }) => ({
   display: 'flex',
   flex: 1,
@@ -45,7 +46,7 @@ const CenterContainer = styled('div')(({ theme }) => ({
   },
 }));
 
-const Chat = styled('div')(({ theme }) => ({
+const ChatBox = styled('div')(({ theme }) => ({
   padding: 'var(--vertical-padding) var(--vertical-padding) 1.5vh var(--vertical-padding)',
   display: 'flex',
   flex: 1,
@@ -63,7 +64,7 @@ const Chat = styled('div')(({ theme }) => ({
   },
 }));
 
-const ChatContainer = styled('div')(({ theme }) => ({
+const Sidebar = styled('div')(({ theme }) => ({
   '--space': '1em',
   '--horizontal-space': '2vw',
   display: 'flex',
@@ -97,17 +98,13 @@ const ChatContainer = styled('div')(({ theme }) => ({
     boxShadow: '0 4px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.5)',
     border: '1px solid rgba(255,255,255,0.4)',
   },
-  '& ul': {
-    padding: 0,
-    margin: 0,
-  },
+  '& ul': { padding: 0, margin: 0 },
   [theme.breakpoints.down('md')]: {
     width: '100%',
     height: '100vh',
     borderRadius: 28,
   },
 }));
-
 
 const ChatItem = styled('li', {
   shouldForwardProp: (prop) => prop !== 'active',
@@ -118,8 +115,8 @@ const ChatItem = styled('li', {
   flex: 1,
   padding: 'var(--space) var(--horizontal-space)',
   listStyle: 'none',
-  background: active 
-    ? `linear-gradient(135deg, ${theme.palette.primary.main}20, ${theme.palette.primary.main}10)` 
+  background: active
+    ? `linear-gradient(135deg, ${theme.palette.primary.main}20, ${theme.palette.primary.main}10)`
     : 'rgba(255, 255, 255, 0.15)',
   backdropFilter: 'blur(10px)',
   color: theme.palette.text.primary,
@@ -128,8 +125,8 @@ const ChatItem = styled('li', {
   borderRadius: '12px',
   margin: '4px 8px',
   border: active ? `2px solid ${theme.palette.primary.main}40` : '1px solid rgba(255,255,255,0.3)',
-  boxShadow: active 
-    ? `0 6px 20px ${theme.palette.primary.main}30, inset 0 1px 0 rgba(255,255,255,0.5)` 
+  boxShadow: active
+    ? `0 6px 20px ${theme.palette.primary.main}30, inset 0 1px 0 rgba(255,255,255,0.5)`
     : '0 2px 8px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.4)',
   '&:hover': {
     background: `linear-gradient(135deg, ${theme.palette.secondary.main}25, ${theme.palette.secondary.main}15)`,
@@ -222,80 +219,173 @@ const MessagesBody = styled(Box)(({ theme }) => ({
   ...commonStyles.customScrollbar(theme),
 }));
 
+/* =========================
+   Small presentational components
+   ========================= */
+
+function StatusBadge({ connected }) {
+  // Simple top-right status indicator
+  return (
+    <Box
+      sx={{
+        position: 'fixed',
+        top: 16,
+        right: 16,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        padding: '10px 18px',
+        borderRadius: '20px',
+        background: connected
+          ? 'linear-gradient(135deg, #10b981, #34d399)'
+          : 'linear-gradient(135deg, #ef4444, #f87171)',
+        color: 'white',
+        fontSize: '13px',
+        fontWeight: 600,
+        zIndex: 9999,
+        boxShadow: connected
+          ? '0 6px 20px rgba(16, 185, 129, 0.5)'
+          : '0 6px 20px rgba(239, 68, 68, 0.5)',
+        transition: 'all 0.3s ease',
+        cursor: 'pointer',
+        '&:hover': {
+          transform: 'translateY(-2px)',
+        },
+      }}
+    >
+      <Box
+        sx={{
+          ...commonStyles.statusIndicator('#fff'),
+          animation: connected ? 'pulse 2s ease-in-out infinite' : 'blink 1s ease-in-out infinite',
+        }}
+      />
+      <Typography sx={{ fontWeight: 600, fontSize: '13px' }}>
+        {connected ? 'Connected' : 'Disconnected'}
+      </Typography>
+    </Box>
+  );
+}
+
+function RoomItem({ profile, avatar, active, onSelect }) {
+  const theme = useTheme();
+  const displayName = profile?.is_group
+    ? (profile?.name === "Public" ? "🌐 Public Channel" : (profile?.name || "👥 Group Chat"))
+    : profile?.email || "Unknown";
+
+  return (
+    <React.Fragment>
+      <ChatItem active={active} onClick={onSelect}>
+        <Box sx={{ ...commonStyles.pulseAnimation(theme) }}>
+          <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
+        </Box>
+        <div>
+          <Typography
+            component="span"
+            sx={{
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              color: theme.palette.text.primary,
+              ...(active ? { ...commonStyles.gradientText(theme), filter: 'brightness(1.3)' } : {}),
+            }}
+          >
+            {displayName}
+          </Typography>
+        </div>
+      </ChatItem>
+    </React.Fragment>
+  );
+}
+
+/* =========================
+   Main ChatFull component
+   ========================= */
+
 const ChatFull = () => {
   const theme = useTheme();
   const location = useLocation();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
+  // UI state
   const [search, setSearch] = useState('');
   const [activeRoomId, setActiveRoomId] = useState(null);
-  const [room, setRoom] = useState([]);
+  const [rooms, setRooms] = useState([]); // renamed from `room` -> `rooms`
   const [sortedChat, setSortedChat] = useState([]);
   const [friendEmail, setFriendEmail] = useState('');
-  const [modal, setModal] = useState(false);
-  const [channelData, setChannelData] = useState([]);
-  
-  const ws = useRef(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [channelData, setChannelData] = useState(null);
+
+  // websocket ref and state
+  const wsRef = useRef(null);
   const [wsConnected, setWsConnected] = useState(false);
 
-  const currentUserEmail = localStorage.getItem('email');
-  const filteredRooms = room.filter(r => {
-    if (!r || !r.profiles) return false;
-    const email = r.profiles.email || '';
-    if (email.toLowerCase() === currentUserEmail?.toLowerCase()) {
-      return false;
-    }
-    return email.toLowerCase().includes(search.toLowerCase());
-  });
+  // refs
+  const messagesEndRef = useRef(null);
 
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const [mobileView, setMobileView] = useState('list');
+  // convenience values
+  const currentUserEmail = localStorage.getItem('email') || '';
+  const mobileViewDefault = 'list';
+  const [mobileView, setMobileView] = useState(mobileViewDefault);
 
-  const handleSelectRoom = (id) => {
-    setActiveRoomId(id);
-    if (isMobile) setMobileView('chat');
-  };
+  /* -------------------------
+     Derived / memoized values
+     ------------------------- */
+  const filteredRooms = useMemo(() => {
+    if (!Array.isArray(rooms)) return [];
+    return rooms.filter(r => {
+      if (!r || !r.profiles) return false;
+      const email = (r.profiles.email || '').toLowerCase();
+      if (email === currentUserEmail.toLowerCase()) return false;
+      return email.includes(search.toLowerCase());
+    });
+  }, [rooms, search, currentUserEmail]);
 
+  /* -------------------------
+     Scroll to bottom on new messages
+     ------------------------- */
   useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [sortedChat]);
+
+  /* -------------------------
+     Load avatars / room list (component mount)
+     ------------------------- */
+  useEffect(() => {
+    let cancelled = false;
     AxiosInstance.get(`avatar/`)
-      .then((res)=>{
-        console.log('avatar for chat(setroom)', res.data);
-        const validRooms = (res.data || []).filter(room => 
-          room && room.profiles && room.profiles.id
-        );
-        setRoom(validRooms);
+      .then(res => {
+        if (cancelled) return;
+        const validRooms = Array.isArray(res.data) ? res.data.filter(r => r && r.profiles && r.profiles.id) : [];
+        setRooms(validRooms);
       })
-      .catch((err) => {
+      .catch(err => {
         console.error('Error fetching avatars:', err);
-        setRoom([]);
+        if (!cancelled) setRooms([]);
       });
+    return () => { cancelled = true; };
   }, []);
 
+  /* -------------------------
+     Auto-connect when navigated with a channel id
+     location.state?.channel_id
+     ------------------------- */
   useEffect(() => {
     const channelIdFromNav = location.state?.channel_id;
     if (!channelIdFromNav) return;
 
-    console.log('📡 Auto-connecting to channel from navigate:', channelIdFromNav);
-
-    const loadChannelById = async () => {
+    // IIFE to use async/await
+    (async () => {
       try {
         const channelRes = await AxiosInstance.get(`channel/${channelIdFromNav}/`);
-        console.log('✅ Loaded channel via navigate:', channelRes.data);
-        setChannelData(channelRes.data);
+        const channel = channelRes.data;
+        setChannelData(channel);
 
-        setActiveRoomId(channelRes.data.participants?.find(
-          p => p.email !== localStorage.getItem('email')
-        )?.id || channelIdFromNav);
+        // find the other participant id to use as an activeRoomId (fallback to channel id)
+        const otherParticipant = (channel.participants || []).find(p => p.email !== currentUserEmail);
+        setActiveRoomId(otherParticipant?.id || channelIdFromNav);
+        if (otherParticipant) setFriendEmail(otherParticipant.email);
 
-        const other = channelRes.data.participants?.find(
-          p => p.email !== localStorage.getItem('email')
-        );
-        if (other) setFriendEmail(other.email);
-
-        const messagesRes = await AxiosInstance.get(`message/`, {
-          params: { channel: channelIdFromNav }
-        });
-
-        const loadedMessages = messagesRes.data.map(msg => ({
+        const messagesRes = await AxiosInstance.get(`message/`, { params: { channel: channelIdFromNav } });
+        const loadedMessages = (messagesRes.data || []).map(msg => ({
           id: msg.id,
           sender: msg.sender,
           email: msg.sender_email || "Unknown",
@@ -303,97 +393,100 @@ const ChatFull = () => {
           to: msg.to,
           timestamp: msg.timestamp,
           channel: msg.channel,
-          channels: {
-            photourl: channelRes.data.photourl,
-            participants: channelRes.data.participants || []
-          }
+          channels: { photourl: channel.photourl, participants: channel.participants || [] },
         }));
-
         setSortedChat(loadedMessages);
       } catch (err) {
-        console.error('❌ Failed to auto-load channel:', err);
+        console.error('Failed to auto-load channel:', err);
       }
-    };
+    })();
+  }, [location.state, currentUserEmail]);
 
-    loadChannelById();
-  }, [location.state?.channel_id]);
-
+  /* -------------------------
+     Setup/teardown WebSocket when channelData changes
+     ------------------------- */
   useEffect(() => {
-    if (!channelData || !channelData.id) return;
+    if (!channelData?.id) return;
 
-    if (ws.current) {
-      ws.current.close();
+    // cleanup existing socket if any
+    if (wsRef.current) {
+      try { wsRef.current.close(); } catch (e) { /* ignore */ }
+      wsRef.current = null;
     }
 
     const channelId = channelData.id;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/chat/${channelId}/`;
-    
-    console.log('🔌 Connecting WebSocket to channel:', channelId);
-    ws.current = new WebSocket(wsUrl);
 
-    ws.current.onopen = () => {
+    try {
+      wsRef.current = new WebSocket(wsUrl);
+    } catch (err) {
+      console.error('WebSocket creation failed:', err);
+      setWsConnected(false);
+      return;
+    }
+
+    wsRef.current.onopen = () => {
       console.log('WebSocket Connected to room:', channelId);
       setWsConnected(true);
     };
 
-    ws.current.onmessage = (event) => {
+    wsRef.current.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
         if (!data || typeof data !== 'object' || !data.message || !data.id) {
           console.warn('Invalid message structure:', data);
           return;
         }
-        console.log('WebSocket message received:', data);
-        
-        const newMessage = {
+        const incoming = {
           id: data.id,
           email: data.email || "",
           message: data.message || "",
           to: data.to || "",
           timestamp: data.timestamp || new Date().toISOString(),
           channel: channelId,
-          channels: {
-            photourl: channelData.photourl,
-            participants: channelData.participants || []
-          }
+          channels: { photourl: channelData.photourl, participants: channelData.participants || [] },
         };
-      
-        console.log('newMessage setsortedchat', newMessage);
+
         setSortedChat(prev => {
-          const exists = prev.some(msg => msg && msg.id === newMessage.id);
+          // dedupe by id
+          const exists = prev.some(m => m && m.id === incoming.id);
           if (exists) return prev;
-          return [...prev, newMessage];
+          return [...prev, incoming];
         });
       } catch (err) {
         console.error('Error processing WebSocket message:', err);
       }
     };
 
-    ws.current.onerror = (error) => {
+    wsRef.current.onerror = (error) => {
       console.error('WebSocket Error:', error);
       setWsConnected(false);
     };
 
-    ws.current.onclose = () => {
+    wsRef.current.onclose = () => {
       console.log('WebSocket Disconnected');
       setWsConnected(false);
     };
 
     return () => {
-      if (ws.current) {
-        ws.current.close();
+      if (wsRef.current) {
+        try { wsRef.current.close(); } catch (e) { /* ignore */ }
+        wsRef.current = null;
       }
     };
   }, [channelData]);
 
+  /* -------------------------
+     Load or create channel when activeRoomId changes
+     ------------------------- */
   useEffect(() => {
     if (!activeRoomId) return;
 
-    const selectedRoom = room.find(r => r.profiles?.id === activeRoomId);
+    const selectedRoom = rooms.find(r => r.profiles?.id === activeRoomId);
     if (!selectedRoom) return;
 
-    const loadChannel = async () => {
+    (async () => {
       try {
         const channelRes = await AxiosInstance.post('channel/', {
           name: selectedRoom.profiles.email,
@@ -402,20 +495,14 @@ const ChatFull = () => {
           photourl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e..."
         });
 
-        console.log('✅ Channel created/retrieved:', channelRes.data);
-        setChannelData(channelRes.data);
+        const channel = channelRes.data;
+        setChannelData(channel);
         setFriendEmail(selectedRoom.profiles.email);
 
-        const messagesRes = await AxiosInstance.get(`message/`, {
-          params: { channel: channelRes.data.id }
-        });
+        const messagesRes = await AxiosInstance.get(`message/`, { params: { channel: channel.id } });
 
-        console.log('✅ Loaded messages:', messagesRes.data);
-
-        const loadedMessages = messagesRes.data.map(msg => {
-          const senderParticipant = channelRes.data.participants?.find(
-            p => p.id === msg.sender
-          );
+        const loadedMessages = (messagesRes.data || []).map(msg => {
+          const senderParticipant = (channel.participants || []).find(p => p.id === msg.sender);
           return {
             id: msg.id,
             sender: msg.sender,
@@ -424,308 +511,207 @@ const ChatFull = () => {
             to: msg.to,
             timestamp: msg.timestamp,
             channel: msg.channel,
-            channels: {
-              photourl: channelRes.data.photourl,
-              participants: channelRes.data.participants || []
-            }
+            channels: { photourl: channel.photourl, participants: channel.participants || [] },
           };
         });
 
         setSortedChat(loadedMessages);
       } catch (err) {
-        console.error('❌ Error loading channel/messages:', err);
+        console.error('Error loading channel/messages:', err);
         setFriendEmail(selectedRoom.profiles.email);
         setSortedChat([]);
       }
-    };
+    })();
+  }, [activeRoomId, rooms]);
 
-    loadChannel();
-  }, [activeRoomId, room]);
+  /* -------------------------
+     Handlers
+     ------------------------- */
+  const handleSelectRoom = useCallback((id) => {
+    setActiveRoomId(id);
+    if (isMobile) setMobileView('chat');
+  }, [isMobile]);
 
-  const messagesEndRef = useRef(null);
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [sortedChat]);
+  const handleAddLocalMessage = useCallback((newMsg) => {
+    if (!newMsg || !newMsg.message) return;
+    // append locally — the ws on the server should echo with id, but this keeps UI snappy
+    setSortedChat(prev => [...prev, newMsg]);
+  }, []);
 
+  /* -------------------------
+     Small render helpers
+     ------------------------- */
+  const renderRoomsList = () => (
+    <Sidebar>
+      <h3>💬 Direct Message</h3>
+      <SearchInput
+        type="text"
+        placeholder="🔍 Search conversations..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <ul>
+        {filteredRooms.map(({ profiles, avatar }, idx) => {
+          if (!profiles || !profiles.id) return null;
+          return (
+            <React.Fragment key={profiles.id}>
+              <RoomItem
+                profile={profiles}
+                avatar={avatar}
+                active={activeRoomId === profiles.id}
+                onSelect={() => handleSelectRoom(profiles.id)}
+              />
+              {idx < filteredRooms.length - 1 && <StyledDivider />}
+            </React.Fragment>
+          );
+        })}
+      </ul>
+    </Sidebar>
+  );
+
+  const renderMessages = () => (
+    <CenterContainer>
+      <ChatBox>
+        <MessagesPaper>
+          <MessagesBody>
+            {activeRoomId && sortedChat
+              .filter(msg => msg && msg.message)
+              .map((msg, i) => {
+                const senderParticipant = msg.channels?.participants?.find(p => p.email === msg.email);
+                const myEmail = localStorage.getItem("email");
+                const isMine = senderParticipant?.email === myEmail;
+
+                return isMine ? (
+                  <MessageRight
+                    key={msg.id ?? i}
+                    message={msg.message}
+                    timestamp={msg.timestamp}
+                    photoURL={msg.channels?.photourl}
+                    displayName={myEmail}
+                    setModal={setModalOpen}
+                    myid={msg.id}
+                  />
+                ) : (
+                  <MessageLeft
+                    key={msg.id ?? i}
+                    message={msg.message}
+                    timestamp={msg.timestamp}
+                    photoURL={msg.channels?.photourl}
+                    displayName={senderParticipant?.email || "Unknown"}
+                    setModal={setModalOpen}
+                    myid={msg.id}
+                  />
+                );
+              })}
+            <div ref={messagesEndRef} />
+          </MessagesBody>
+
+          <ChatInput
+            ws={wsRef}
+            setId={(newMsg) => handleAddLocalMessage(newMsg)}
+            friend={friendEmail}
+            activeRoomId={activeRoomId}
+          />
+        </MessagesPaper>
+      </ChatBox>
+    </CenterContainer>
+  );
+
+  /* -------------------------
+     Main render
+     ------------------------- */
   return (
-    <ChatAppContainer style={{
-      flexDirection: isMobile ? 'column' : 'row',
-      width: isMobile ? '100%' : '80vw',
-      height: isMobile ? '100vh' : '80vh'
-    }}>
-      <Box
-        sx={{
-          position: 'fixed',
-          top: 16,
-          right: 16,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          padding: '10px 18px',
-          borderRadius: '20px',
-          background: wsConnected 
-            ? 'linear-gradient(135deg, #10b981, #34d399)' 
-            : 'linear-gradient(135deg, #ef4444, #f87171)',
-          color: 'white',
-          fontSize: '13px',
-          fontWeight: 600,
-          zIndex: 9999,
-          boxShadow: wsConnected
-            ? '0 6px 20px rgba(16, 185, 129, 0.5)'
-            : '0 6px 20px rgba(239, 68, 68, 0.5)',
-          transition: 'all 0.3s ease',
-          cursor: 'pointer',
-          '&:hover': {
-            transform: 'translateY(-2px)',
-            boxShadow: wsConnected
-              ? '0 8px 25px rgba(16, 185, 129, 0.6)'
-              : '0 8px 25px rgba(239, 68, 68, 0.6)',
-          }
-        }}
-      >
-        <Box
-          sx={{
-            ...commonStyles.statusIndicator(wsConnected ? '#fff' : '#fff'),
-            animation: wsConnected ? 'pulse 2s ease-in-out infinite' : 'blink 1s ease-in-out infinite',
-          }}
-        />
-        <Typography sx={{ fontWeight: 600, fontSize: '13px' }}>
-          {wsConnected ? 'Connected' : 'Disconnected'}
-        </Typography>
-      </Box>
+    <ChatAppContainer
+      style={{
+        flexDirection: isMobile ? 'column' : 'row',
+        width: isMobile ? '100%' : '80vw',
+        height: isMobile ? '100vh' : '80vh',
+      }}
+    >
+      <StatusBadge connected={wsConnected} />
 
       {!isMobile && (
         <>
-        <ChatModal
-          id={localStorage.getItem('key')}
-          modal={modal}
-          setModal={setModal}
-        />
-          <ChatContainer>
-            <h3>💬 Direct Message</h3>
-            <SearchInput
-              type="text"
-              placeholder="🔍 Search conversations..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <ul>
-               {filteredRooms.map(({ profiles, avatar }, index) => {
-                 if (!profiles || !profiles.id) return null;
-                 
-                 return (
-                   <React.Fragment key={profiles.id}>
-                     <ChatItem active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
-                       <Box sx={{ ...commonStyles.pulseAnimation(theme) }}>
-                         <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
-                       </Box>
-                       <div>
-                          <Typography 
-                            component="span"
-                            sx={{ 
-                              fontWeight: 600,
-                              fontSize: '0.95rem',
-                              color: theme.palette.text.primary,
-                              ...(activeRoomId === profiles.id ? { 
-                                ...commonStyles.gradientText(theme),
-                                filter: 'brightness(1.3)'
-                              } : {})
-                            }}
-                          >
-                            {profiles?.is_group 
-                              ? (profiles?.name === "Public" ? "🌐 Public Channel" : (profiles?.name || "👥 Group Chat")) 
-                              : profiles?.email || "Unknown"}
-                          </Typography>
-                       </div>
-                     </ChatItem>
-                     {index < filteredRooms.length - 1 && <StyledDivider />}
-                   </React.Fragment>
-                 );
-               })}
-            </ul>
-          </ChatContainer>
-
-          <CenterContainer>
-            <Chat>
-              <MessagesPaper>
-                <MessagesBody>
-                  {activeRoomId &&
-                    sortedChat
-                    .filter(msg => msg && msg.message)
-                    .map((msg, i) => {
-                      const senderParticipant = msg.channels?.participants?.find(
-                        p => p.email === msg.email
-                      );
-
-                      const myEmail = localStorage.getItem("email");
-                      const isMine = senderParticipant?.email === myEmail;
-
-                      return isMine ? (
-                        <MessageRight
-                          key={i}
-                          message={msg.message}
-                          timestamp={msg.timestamp}
-                          photoURL={msg.channels?.photourl}
-                          displayName={myEmail}
-                          setModal={setModal}
-                          myid={msg.id}
-                        />
-                      ) : (
-                        <MessageLeft
-                          key={i}
-                          message={msg.message}
-                          timestamp={msg.timestamp}
-                          photoURL={msg.channels?.photourl}
-                          displayName={senderParticipant?.email || "Unknown"}
-                          setModal={setModal}
-                          myid={msg.id}
-                        />
-                      );
-                    })}
-                  <div ref={messagesEndRef} />
-                </MessagesBody>
-                <ChatInput
-                  ws={ws}
-                  setId={newMsg => {
-                    if (!newMsg || !newMsg.message) return;
-                    setSortedChat(prev => [...prev, newMsg])
-                  }}
-                  friend={friendEmail}
-                  activeRoomId={activeRoomId}
-                />
-              </MessagesPaper>
-            </Chat>
-          </CenterContainer>
+          <ChatModal id={localStorage.getItem('key')} modal={modalOpen} setModal={setModalOpen} />
+          {renderRoomsList()}
+          {renderMessages()}
         </>
       )}
 
-      {isMobile && mobileView === 'list' && (
-        <ChatContainer>
-          <h3>💬 Direct Message</h3>
-          <SearchInput
-            type="text"
-            placeholder="🔍 Search conversations..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <ul>
-            {filteredRooms.map(({ profiles, avatar }, index) => {
-              if (!profiles || !profiles.id) return null;
-              
-              return (
-                <React.Fragment key={profiles.id}>
-                  <ChatItem active={activeRoomId === profiles.id} onClick={() => handleSelectRoom(profiles.id)}>
-                    <Box sx={{ ...commonStyles.pulseAnimation(theme) }}>
-                      <img alt='room-img' src={avatar || 'https://via.placeholder.com/50'} />
-                    </Box>
-                    <div>
-                      <Typography 
-                        component="span"
-                        sx={{ 
-                          fontWeight: 600,
-                          fontSize: '0.95rem',
-                          color: theme.palette.text.primary,
-                          ...(activeRoomId === profiles.id ? { 
-                            ...commonStyles.gradientText(theme),
-                            filter: 'brightness(1.3)'
-                          } : {})
-                        }}
-                      >
-                      {profiles?.is_group 
-                        ? (profiles?.name === "Public" ? "🌐 Public Channel" : (profiles?.name || "👥 Group Chat")) 
-                        : profiles?.email || "Unknown"}
-                      </Typography>
-                    </div>
-                  </ChatItem>
-                  {index < filteredRooms.length - 1 && <StyledDivider />}
-                </React.Fragment>
-              );
-            })}
-          </ul>
-        </ChatContainer>
-      )} 
+      {isMobile && mobileView === 'list' && renderRoomsList()}
 
       {isMobile && mobileView === 'chat' && (
         <CenterContainer>
-          <Chat>
-            <ChatModal
-              id={localStorage.getItem('key')}
-              modal={modal}
-              setModal={setModal}
-            />
-            <button 
-              style={{ 
-                marginBottom: '0.5rem',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                border: 'none',
-                background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${adjustColor(theme.palette.primary.main, 15)})`,
-                color: 'white',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                boxShadow: `0 4px 12px ${theme.palette.primary.main}40`
-              }} 
-              onClick={() => setMobileView('list')}
-              onMouseEnter={(e) => {
-                e.target.style.transform = 'translateY(-2px)';
-                e.target.style.boxShadow = `0 6px 20px ${theme.palette.primary.main}50`;
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.transform = 'translateY(0)';
-                e.target.style.boxShadow = `0 4px 12px ${theme.palette.primary.main}40`;
-              }}
-            >
-              ← Back
-            </button>
+          <ChatModal id={localStorage.getItem('key')} modal={modalOpen} setModal={setModalOpen} />
+          <button
+            style={{
+              marginBottom: '0.5rem',
+              padding: '8px 16px',
+              borderRadius: '8px',
+              border: 'none',
+              background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${adjustColor(theme.palette.primary.main, 15)})`,
+              color: 'white',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+              boxShadow: `0 4px 12px ${theme.palette.primary.main}40`,
+            }}
+            onClick={() => setMobileView('list')}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = `0 6px 20px ${theme.palette.primary.main}50`;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = `0 4px 12px ${theme.palette.primary.main}40`;
+            }}
+          >
+            ← Back
+          </button>
+
+          <ChatBox>
             <MessagesPaper>
               <MessagesBody>
-                {activeRoomId &&
-                  sortedChat
+                {activeRoomId && sortedChat
                   .filter(msg => msg && msg.message)
                   .map((msg, i) => {
-                      const senderParticipant = msg.channels?.participants?.find(
-                        p => p.email === msg.email
-                      );
+                    const senderParticipant = msg.channels?.participants?.find(p => p.email === msg.email);
+                    const myEmail = localStorage.getItem("email");
+                    const isMine = senderParticipant?.email === myEmail;
 
-                      const myEmail = localStorage.getItem("email");
-                      const isMine = senderParticipant?.email === myEmail;
-
-                      return isMine ? (
-                        <MessageRight
-                          key={i}
-                          message={msg.message}
-                          timestamp={msg.timestamp}
-                          photoURL={msg.channels?.photourl}
-                          displayName={myEmail}
-                          setModal={setModal}
-                          myid={msg.id}
-                        />
-                      ) : (
-                        <MessageLeft
-                          key={i}
-                          message={msg.message}
-                          timestamp={msg.timestamp}
-                          photoURL={msg.channels?.photourl}
-                          displayName={senderParticipant?.email || "Unknown"}
-                          setModal={setModal}
-                          myid={msg.id}
-                        />
-                      );
-                    })}
+                    return isMine ? (
+                      <MessageRight
+                        key={msg.id ?? i}
+                        message={msg.message}
+                        timestamp={msg.timestamp}
+                        photoURL={msg.channels?.photourl}
+                        displayName={myEmail}
+                        setModal={setModalOpen}
+                        myid={msg.id}
+                      />
+                    ) : (
+                      <MessageLeft
+                        key={msg.id ?? i}
+                        message={msg.message}
+                        timestamp={msg.timestamp}
+                        photoURL={msg.channels?.photourl}
+                        displayName={senderParticipant?.email || "Unknown"}
+                        setModal={setModalOpen}
+                        myid={msg.id}
+                      />
+                    );
+                  })}
                 <div ref={messagesEndRef} />
               </MessagesBody>
+
               <ChatInput
-                ws={ws}
-                setId={newMsg => {
-                  if (!newMsg || !newMsg.message) return;
-                  setSortedChat(prev => [...prev, newMsg])
-                }}
+                ws={wsRef}
+                setId={(newMsg) => handleAddLocalMessage(newMsg)}
                 friend={friendEmail}
                 activeRoomId={activeRoomId}
               />
             </MessagesPaper>
-          </Chat>
+          </ChatBox>
         </CenterContainer>
       )}
     </ChatAppContainer>

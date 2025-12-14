@@ -1,0 +1,37 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('.send-profile-email');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const url = this.getAttribute('data-url');
+                    const email = this.getAttribute('data-email');
+
+                    Swal.fire({
+                        title: 'Confirm Email Send',
+                        html: `Are you sure you want to send an email to <strong>${email}</strong>?`,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d32f2f',
+                        cancelButtonColor: '#1976d2',
+                        confirmButtonText: 'Yes, Send Now'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = url;
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+{% endblock %}

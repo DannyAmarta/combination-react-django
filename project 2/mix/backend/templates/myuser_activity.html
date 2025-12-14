@@ -1,0 +1,87 @@
+{% load static %}
+
+{{ analytics.messages_chart|json_script:"messages-data" }}
+{{ analytics.emails_chart|json_script:"emails-data" }}
+
+<style>
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card {
+  background: var(--body-bg);
+  border: 1px solid var(--hairline-color);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.card h3 {
+  margin: 0;
+  font-size: 13px;
+  color: #777;
+}
+.card span {
+  font-size: 26px;
+  font-weight: 700;
+}
+.chart-box {
+  background: var(--body-bg);
+  border: 1px solid var(--hairline-color);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+</style>
+
+<div class="dashboard">
+  <div class="card"><h3>👥 Total Users</h3><span>{{ analytics.total_users }}</span></div>
+  <div class="card"><h3>🟢 Active Users</h3><span>{{ analytics.active_users }}</span></div>
+  <div class="card"><h3>💬 Messages Today</h3><span>{{ analytics.messages_today }}</span></div>
+  <div class="card"><h3>✉️ Emails Today</h3><span>{{ analytics.emails_today }}</span></div>
+  <div class="card"><h3>📅 Appointments Today</h3><span>{{ analytics.appointments_today }}</span></div>
+  <div class="card"><h3>📆 Active Appointments</h3><span>{{ analytics.active_appointments }}</span></div>
+</div>
+
+<div class="chart-box">
+  <canvas id="activityChart" height="100"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function () {
+  const messages = JSON.parse(
+    document.getElementById("messages-data").textContent
+  );
+  const emails = JSON.parse(
+    document.getElementById("emails-data").textContent
+  );
+
+  const labels = [...new Set(
+    messages.map(x => x.day).concat(emails.map(x => x.day))
+  )].sort();
+
+  function mapData(src) {
+    const map = {};
+    src.forEach(x => map[x.day] = x.count);
+    return labels.map(d => map[d] || 0);
+  }
+
+  new Chart(document.getElementById("activityChart"), {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [
+        { label: "Messages", data: mapData(messages) },
+        { label: "Emails", data: mapData(emails) }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom" } }
+    }
+  });
+})();
+</script>

@@ -23,6 +23,8 @@ import ResetRequest from '../component/auth/ResetRequest';
 import PasswordReset from '../component/auth/PasswordReset';
 import AppointmentListWithLocalizationProvider from '../component/dashboard/AppointmentList';
 import ProfileEmail from '../component/dashboard/ProfileShowcase';
+import CssBaseline from '@mui/material/CssBaseline';
+import ChatGPT from '../component/ChatAI';
 
 
 function App() {
@@ -80,6 +82,7 @@ function App() {
       </Routes>
       :
         <ThemeProvider theme={create_current}>
+          <CssBaseline />
           <MyDrawer
           content={
             <Routes>
@@ -92,7 +95,7 @@ function App() {
                 <Route path="/edit/:id/" element={<EditThemes/>}></Route>
                 <Route path='/customization/'element={<CurrentTheme value={theme} options={option} handleChange={handleCurrent}/>}></Route>
                 <Route path='/settings/' element={<Profile/>}></Route>
-
+                <Route path='/chatAI/' element={<ChatGPT/>}></Route>
               </Route>
             </Routes>
        }

@@ -17,6 +17,14 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from api.adminForm import AuthAdminForm
+
+admin.site.login_form = AuthAdminForm
+admin.site.login_template = "custom_login.html"
+
+admin.site.site_header = "Hello world!"
+admin.site.site_title = "Hazzet 1 2 3"
+admin.site.index_title= "Admin Mewing"
 
 urlpatterns = [
     path("admin/", admin.site.urls),

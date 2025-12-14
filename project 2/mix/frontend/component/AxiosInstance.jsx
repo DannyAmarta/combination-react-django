@@ -1,6 +1,7 @@
 import axios from 'axios'
 const AxiosInstance = axios.create({
   baseURL: 'http://localhost/api/',
+  // baseURL: 'http://127.0.0.1:8000/api/', //local
   withCredentials: true,  // ADD THIS
   timeout: 5000,
   headers: {'Content-Type': 'application/json',

@@ -25,6 +25,7 @@ FROM python:3.11-slim
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
+ENV USE_JAZZMIN=0
 
 # Set work directory
 WORKDIR /django

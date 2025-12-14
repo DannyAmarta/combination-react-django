@@ -1,0 +1,39 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener('click', function (e) {
+        const button = e.target.closest('.send-default-email');
+        if (!button) return;
+
+        e.preventDefault();
+
+        const url = button.dataset.url;
+        const email = button.dataset.email;
+
+        Swal.fire({
+            title: 'Confirm Email Send',
+            html: `Are you sure you want to send the <b>Default Email</b> to <strong>${email}</strong>?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#d32f2f',
+            cancelButtonColor: '#1976d2',
+            confirmButtonText: 'Yes, Send Now'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+    </script>
+
+{% endblock %}
+
+{% block content %}
+    {% include "myuser_activity.html" %}
+    {{ block.super }}
+{% endblock %}

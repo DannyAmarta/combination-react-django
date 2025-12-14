@@ -473,4 +473,34 @@ class MessageAPI(APIView):
 
 #ganti karena emialnya udahj diliianginm
 
-        
+from rest_framework import status
+from openai import OpenAI
+import os
+
+# Initialize the client
+# cuman bentar limitnya dikitr banget
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+class ChatAIAPI(APIView):
+    permission_classes = []
+
+    def post(self, request):
+        user_message = request.data.get("message")
+        if not user_message:
+            return Response({"error": "No message provided"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # 👍 Latest SDK usage (OpenAI v2.x)
+            response = client.chat.completions.create(
+                model="gpt-3.5-turbo",
+                messages=[{"role": "user", "content": user_message}],
+                max_tokens=500
+            )
+
+            # Extract the assistant reply
+            answer = response.choices[0].message.content
+            # answer = "This is a mock response for testing purposes."    
+            return Response({"response": answer}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
