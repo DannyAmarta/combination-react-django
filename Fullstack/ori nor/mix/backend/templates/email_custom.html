@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Send Custom Email to {{ user.email }}</h1>
+
+<form method="post" style="max-width:600px;">
+    {% csrf_token %}
+
+    <div style="margin-bottom:15px;">
+        <label><strong>Subject</strong></label><br>
+        <input type="text" name="subject" required style="width:100%;padding:8px;">
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <label><strong>Message</strong></label><br>
+        <textarea name="message" rows="6" required style="width:100%;padding:8px;"></textarea>
+    </div>
+
+    <button type="submit"
+        style="background:#1976d2;color:white;padding:8px 16px;
+               border:none;border-radius:4px;font-weight:bold;">
+        Send Email
+    </button>
+
+    <!-- <button type="submit"
+        formaction="{{ preview_url }}"
+        formtarget="_blank"
+        style="background:#555;color:white;padding:8px 16px;
+            border:none;border-radius:4px;font-weight:bold;">
+        Preview
+    </button> -->
+    <button type="button"
+        onclick="
+            const subject = encodeURIComponent(document.querySelector('input[name=subject]').value);
+            const message = encodeURIComponent(document.querySelector('textarea[name=message]').value);
+            window.open('{{ preview_url }}?subject=' + subject + '&message=' + message, '_blank');
+        "
+        style="background:#555;color:white;padding:8px 16px;border:none;border-radius:4px;font-weight:bold;">
+        Preview
+    </button>
+
+
+    <a href="../" style="margin-left:10px;">Cancel</a>
+</form>
+{% endblock %}
+

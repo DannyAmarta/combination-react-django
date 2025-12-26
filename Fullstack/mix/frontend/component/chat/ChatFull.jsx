@@ -8,9 +8,6 @@ import ChatModal from './ModalMessage.jsx';
 import { useLocation } from 'react-router-dom';
 import { getContrastColor, commonStyles, adjustColor } from '../Themes/globalTheme';
 
-/* =========================
-   Styled components
-   ========================= */
 const ChatAppContainer = styled('div')(({ theme }) => ({
   '--vertical-padding': '3vh',
   borderRadius: 24,
@@ -219,12 +216,8 @@ const MessagesBody = styled(Box)(({ theme }) => ({
   ...commonStyles.customScrollbar(theme),
 }));
 
-/* =========================
-   Small presentational components
-   ========================= */
-
 function StatusBadge({ connected }) {
-  // Simple top-right status indicator
+
   return (
     <Box
       sx={{
@@ -296,10 +289,6 @@ function RoomItem({ profile, avatar, active, onSelect }) {
   );
 }
 
-/* =========================
-   Main ChatFull component
-   ========================= */
-
 const ChatFull = () => {
   const theme = useTheme();
   const location = useLocation();
@@ -326,9 +315,7 @@ const ChatFull = () => {
   const mobileViewDefault = 'list';
   const [mobileView, setMobileView] = useState(mobileViewDefault);
 
-  /* -------------------------
-     Derived / memoized values
-     ------------------------- */
+
   const filteredRooms = useMemo(() => {
     if (!Array.isArray(rooms)) return [];
     return rooms.filter(r => {
@@ -339,16 +326,12 @@ const ChatFull = () => {
     });
   }, [rooms, search, currentUserEmail]);
 
-  /* -------------------------
-     Scroll to bottom on new messages
-     ------------------------- */
+  //Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [sortedChat]);
 
-  /* -------------------------
-     Load avatars / room list (component mount)
-     ------------------------- */
+  //Load avatars / room list (component mount)
   useEffect(() => {
     let cancelled = false;
     AxiosInstance.get(`avatar/`)
@@ -379,7 +362,6 @@ const ChatFull = () => {
         const channel = channelRes.data;
         setChannelData(channel);
 
-        // find the other participant id to use as an activeRoomId (fallback to channel id)
         const otherParticipant = (channel.participants || []).find(p => p.email !== currentUserEmail);
         setActiveRoomId(otherParticipant?.id || channelIdFromNav);
         if (otherParticipant) setFriendEmail(otherParticipant.email);
@@ -449,7 +431,6 @@ const ChatFull = () => {
         };
 
         setSortedChat(prev => {
-          // dedupe by id
           const exists = prev.some(m => m && m.id === incoming.id);
           if (exists) return prev;
           return [...prev, incoming];

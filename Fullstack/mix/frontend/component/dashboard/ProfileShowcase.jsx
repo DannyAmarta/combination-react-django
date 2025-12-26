@@ -262,16 +262,6 @@ const ProfileEmail = () => {
         <Grid container spacing={4}>
           <Grid container spacing={2}>
             <Grid>
-              {/* <StyledCard>
-                <Typography variant="h6" mb={2}>Skills</Typography>
-                <Box display="flex" flexWrap="wrap" gap={1}>
-                  {userData.skills?.map((skilld) => (
-                    <Chip key={skill.find((data) => skilld === data.name)?.id} 
-                    label={skilld}
-                    variant="outlined" />
-                  ))}
-                </Box>
-              </StyledCard> */}
               <StyledCard>
                 <Typography variant="h6" mb={2}>Skills</Typography>
                 <Box display="flex" flexWrap="wrap" gap={1}>

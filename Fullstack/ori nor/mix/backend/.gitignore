@@ -1,0 +1,16 @@
+.idea
+.vscode
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+db.sqlite3
+
+# Django specific
+media/
+staticfiles/
+
+data/

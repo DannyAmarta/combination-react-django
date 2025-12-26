@@ -129,15 +129,22 @@ WSGI_APPLICATION = "backend.wsgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
- 
+
+# Ini kalo pake SQLITE
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('DB_NAME'),
         'USER': os.environ.get('DB_USER'),
         'PASSWORD': os.environ.get('DB_PASSWORD'),
-        'HOST': os.environ.get('DB_HOST'),
-        # 'HOST': os.environ.get('localhost'), #kalo local
+        'HOST': os.environ.get('DB_HOST'), # aturnya udah pake env
+        # 'HOST': os.environ.get('localhost'), #kalo local postgre tanpa dock
         'PORT': os.environ.get('DB_PORT'),
     }
 }

@@ -23,7 +23,6 @@ import { useRef } from 'react';  // <-- add this
 const normalizeEvent = (e, source) => {
   const start = dayjs(e.start).format('YYYY-MM-DD');
 
-  // backend end is INCLUSIVE → FullCalendar needs EXCLUSIVE
   const end = e.end
     ? dayjs(e.end).add(1, 'day').format('YYYY-MM-DD')
     : undefined;
@@ -118,21 +117,6 @@ const FilterBox = styled(Box)(({ theme }) => ({
     background: 'rgba(255, 255, 255, 0.2)',
   },
 }));
-
-// const CalendarWrapper = styled('div')(({ theme }) => ({
-//   /* normal events */
-//   '& .fc-daygrid-event-harness': {
-//     opacity: 1,
-//     filter: 'none',
-//     transition: 'opacity 0.2s ease',
-//   },
-
-//   /* ✅ events from other months */
-//   '& .fc-event-outside-month': {
-//     opacity: 0.4,
-//     filter: 'saturate(60%)',
-//   },
-// }));
 
 const CalendarWrapper = styled('div')(({ theme }) => ({
   padding: '0',
@@ -333,19 +317,6 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
     fontSize: '0.75rem',
   },
 
-  // '& .fc-day-other .fc-daygrid-day-events': {
-  //   opacity: 0.5,
-  // },
-  /* Ensure current-month events stay fully opaque */
-  // '& .fc-daygrid-day:not(.fc-day-other) .fc-daygrid-day-events .fc-event': {
-  //   opacity: '1 !important',
-  //   filter: 'none !important',
-  // },
-  // '& .fc-day-other .fc-event': {
-  //   opacity: '0.45 !important',
-  //   filter: 'saturate(70%)',
-  // },
-  /* 🔥 FADE OTHER-MONTH CELLS (NOT EVENTS) */
 '& .fc-day-other .fc-daygrid-day-frame::after': {
   content: '""',
   position: 'absolute',
@@ -383,11 +354,7 @@ const CalendarWrapper = styled('div')(({ theme }) => ({
   opacity: 0.45,
   filter: 'saturate(70%)',
 },
-//   '& .fc-event.fc-outside-month': {
-//   opacity: '0.2 !important',
-//   filter: 'grayscale(100%) !important',
-//   backgroundColor: 'red !important',
-// },
+
   [theme.breakpoints.down('md')]: {
     '& .fc': { 
       padding: '1rem',
@@ -500,7 +467,7 @@ export default function Calendar() {
 
       const eventStart = dayjs(event.start);
       const eventEnd = event.end
-        ? dayjs(event.end).subtract(1, 'day') // back to inclusive for logic
+        ? dayjs(event.end).subtract(1, 'day') 
         : eventStart;
 
       if (startDate && eventEnd.isBefore(dayjs(startDate))) return false;
@@ -557,31 +524,6 @@ export default function Calendar() {
     }).then((res) => console.log('patch data', res.data))
       .catch((err) => console.error(`failed to patch ${source} data`, err));
   };
-
-  // const handleEventDidMount = (info) => {
-  //   const dayCell = info.el.closest('[data-date]');
-  //   if (!dayCell) return;
-
-  //   const segmentDate = dayjs(dayCell.dataset.date);
-
-  //   let panelMonth;
-
-  //   // ✅ multiMonth view
-  //   const monthContainer = info.el.closest('.fc-multimonth-month');
-  //   if (monthContainer) {
-  //     panelMonth = dayjs(monthContainer.dataset.date).month();
-  //   } 
-  //   // ✅ normal dayGridMonth / others
-  //   else {
-  //     panelMonth = dayjs(info.view.currentStart).month();
-  //   }
-
-  //   if (segmentDate.month() !== panelMonth) {
-  //     info.el.classList.add('fc-outside-month');
-  //   }
-  // };
-
-
 
   return (
     <PaperContainer>

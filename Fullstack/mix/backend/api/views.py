@@ -192,9 +192,11 @@ class SkillAPI(APIView):
         serializer = self.serializer_class(queryset,many=True)
         return Response(serializer.data)
 
-        
+from rest_framework.permissions import IsAuthenticated      
 class ProfileAPI(APIView):
     # permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
     serializer_class = ProfileSerializer
     
     def get(self, request, email=None):
@@ -209,7 +211,7 @@ class ProfileAPI(APIView):
     def post(self, request):
         serializer = self.serializer_class(data=request.data)
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(user=request.user)
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)
@@ -218,7 +220,7 @@ class ProfileAPI(APIView):
         profile = Profile.objects.filter(email=email).first()
         serializer = ProfileSerializer(profile, data=request.data, partial=True)
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(user=request.user)
             return Response(serializer.data)
         else:
             return Response(serializer.errors, status=400)

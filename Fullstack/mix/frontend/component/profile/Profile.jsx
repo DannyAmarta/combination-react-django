@@ -262,7 +262,7 @@ const Profile = () => {
     try {
         if (userData.is_created) {
             // --- PATCH (UPDATE) LOGIC - Cleaned with async/await ---
-            await AxiosInstance.patch(`profile/${email}/`, { 
+            const patchEmail = await AxiosInstance.patch(`profile/${email}/`, { 
                 firstName: userData.firstName, 
                 lastName: userData.lastName,
                 phone: userData.phone,
@@ -271,69 +271,27 @@ const Profile = () => {
                 skill: formatted_skill_ids,
             });
 
-            await AxiosInstance.patch(`experience/${userData.exp_id}/`, {
+            const experienceData = await AxiosInstance.patch(`experience/${userData.exp_id}/`, {
                 company: userData.experience[0].company,
                 position: userData.experience[0].position, 
                 duration: userData.experience[0].duration,
-                // We assume 'profile' is still the correct foreign key link field
+                profile: patchEmail.data.id
             });
 
-            await AxiosInstance.patch(`education/${userData.edu_id}/`, {
+            const educationData = await AxiosInstance.patch(`education/${userData.edu_id}/`, {
                 degree: userData.education[0].degree,
                 institution: userData.education[0].institution, 
                 year: userData.education[0].year,
+                profile: experienceData.data.profile
             });
 
             await AxiosInstance.patch(`avatar/${userData.ava_id}/`, {
                 avatar: userData.avatar,
+                profile: educationData.data.profile
             });
 
-        } else {
-            // --- POST (CREATE) LOGIC - Cleaned with async/await ---
-            const profileRes = await AxiosInstance.post('profile/', { 
-                firstName: userData.firstName, 
-                lastName: userData.lastName,
-                email: email,
-                phone: userData.phone,
-                location: userData.location,
-                role: userData.role, 
-                skill: formatted_skill_ids,
-                is_creatted: true
-            });
-            const profileID = profileRes.data.id;
-
-            const expRes = await AxiosInstance.post(`experience/`, {
-                company: userData.experience[0].company,
-                position: userData.experience[0].position, 
-                duration: userData.experience[0].duration,
-                profile: profileID
-            });
-            const expID = expRes.data.id;
-
-            const eduRes = await AxiosInstance.post(`education/`, {
-                degree: userData.education[0].degree,
-                institution: userData.education[0].institution, 
-                year: userData.education[0].year,
-                profile: profileID
-            });
-            const eduID = eduRes.data.id;
-
-            const avaRes = await AxiosInstance.post(`avatar/`, {
-                avatar: userData.avatar,
-                profile: profileID
-            });
-            const avaID = avaRes.data.id;
-
-            // Final patch to store the related IDs in the main profile
-            await AxiosInstance.patch(`profile/${email}/`,{
-                exp_id: expID,
-                edu_id: eduID,
-                ava_id: avaID
-            });
-
-        }
+        } 
         console.log("Profile updated successfully!");
-
     } catch (error) {
         console.error("Error saving profile data:", error);
         // You might want to show a toast/alert here
@@ -347,8 +305,10 @@ const Profile = () => {
       
       try {
         // 1. Fetch Skill List (Needed for MultiSelect and data mapping)
-        const skillResponse = await AxiosInstance.get('skill/');
-        setSkill(skillResponse.data);
+        if(skill.length === 0){
+          const skillResponse = await AxiosInstance.get('skill/');
+          setSkill(skillResponse.data);
+        }
 
         // 2. Fetch Profile Data
         const profileResponse = await AxiosInstance.get(`profile/${email}/`);
@@ -356,6 +316,30 @@ const Profile = () => {
 
         // Check if profile exists/is created
         if (profileData.is_creatted) {
+          setUserData({
+            firstName: profileData.data.firstName,
+            lastName: profileData.data.lastName,
+            email: email,
+            phone: profileData.data.phone,
+            location: profileData.data.location,
+            role: profileData.data.role,
+            avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+            skills: profileData.data.skill_name,
+            experience: [
+              {
+                company: "Tech Corp",
+                position: "Senior Developer",
+                duration: "2020 - Present"
+              }
+            ],
+            education: [
+              {
+                degree: "Masters in Computer Science",
+                institution: "Stanford University",
+                year: "2019"
+              }
+            ],
+          });
           const { exp_id, edu_id, ava_id } = profileData;
 
           // Fetch dependent data concurrently using Promise.all for speed
@@ -367,18 +351,6 @@ const Profile = () => {
 
           // Set all the data in one go
           setUserData({
-            firstName: profileData.firstName,
-            lastName: profileData.lastName,
-            email: email,
-            phone: profileData.phone,
-            location: profileData.location,
-            role: profileData.role,
-            avatar: avaRes.data.avatar,
-            skills: profileData.skill_name,
-            is_created: profileData.is_creatted,
-            exp_id: exp_id, // Save IDs for PATCH
-            edu_id: edu_id, // Save IDs for PATCH
-            ava_id: ava_id, // Save IDs for PATCH
             experience: [
               {
                 company: expRes.data.company,
@@ -393,7 +365,71 @@ const Profile = () => {
                 year: eduRes.data.year
               }
             ],
+            avatar: avaRes.data.avatar,
           });
+        }
+        else{
+          // Profile doesn't exist - Create new profile and related data
+          console.log("email", email  )
+          console.log("skill", skill  )
+          try {
+            // 1. Create Profile
+            console.log("usrdata p, ", userData)
+            await AxiosInstance.post('profile/', { 
+              firstName: userData.firstName, 
+              lastName: userData.lastName,
+              email: email,
+              phone: userData.phone,
+              location: userData.location,
+              role: userData.role, 
+              skill: userData.skills,
+              is_creatted: true
+            });
+
+            // 2. Get the newly created profile to get its ID
+            const newProfileRes = await AxiosInstance.get(`profile/${email}/`);
+            const profileId = newProfileRes.data.id;
+
+            // 3. Create Experience, Education, and Avatar concurrently
+            const [expRes, eduRes, avaRes] = await Promise.all([
+              AxiosInstance.post('experience/', {
+                company: userData.experience[0].company,
+                position: userData.experience[0].position, 
+                duration: userData.experience[0].duration,
+                profile: profileId
+              }),
+              AxiosInstance.post('education/', {
+                degree: userData.education[0].degree,
+                institution: userData.education[0].institution, 
+                year: userData.education[0].year,
+                profile: profileId
+              }),
+              AxiosInstance.post('avatar/', {
+                avatar: userData.avatar,
+                profile: profileId
+              })
+            ]);
+
+            // 4. Update profile with the related IDs in one PATCH call
+            await AxiosInstance.patch(`profile/${email}/`, {
+              exp_id: expRes.data.id,
+              edu_id: eduRes.data.id,
+              ava_id: avaRes.data.id
+            });
+
+            // 5. Update userData state with the newly created data
+            setUserData(prev => ({
+              ...prev,
+              is_created: true,
+              exp_id: expRes.data.id,
+              edu_id: eduRes.data.id,
+              ava_id: avaRes.data.id
+            }));
+
+          } catch (error) {
+            console.error("Error creating profile:", error);
+            // Optionally show error message to user
+          }
         }
         
       } catch (error) {
@@ -523,7 +559,6 @@ const Profile = () => {
                             label="Edit Skills"
                             data={skill}
                             disabled={!isEditing}
-                            // Assuming MultiSelectNormal handles the name/ID mapping internally or expects an array of names
                             value={userData.skills}
                             onChange={(e) =>
                               setUserData({ ...userData, skills: e.target.value })
